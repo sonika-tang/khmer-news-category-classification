@@ -1,0 +1,63 @@
+{
+  "description": "Frozen copy of the raw crawl from the Information Web Retrieval project. Do not edit these files.",
+  "source_repo": "https://github.com/veysean/khmer-news-search-engine",
+  "source_path": "data/raw/raw_<source_site>.jsonl",
+  "source_commit": "8c5c8b933898b35c9a6c38c13f3be37c51bdcba3",
+  "source_commit_date": "2026-11-23T14:27:25+07:00",
+  "schema": "schema/article_schema.json in the source repo (11 fields; body is uncleaned)",
+  "imported_on": "2026-12-15",
+  "imported_with": "git show <source_commit>:data/raw/raw_<source_site>.jsonl",
+  "total_rows": 3729,
+  "files": {
+    "raw_cen.jsonl": {
+      "sha256": "3b072078290f8036e24bd95d15fb5439dac6f362142cd8018cac490711e3c3b6",
+      "rows": 900,
+      "categories": {
+        "politics": 150,
+        "economy": 150,
+        "entertainment": 150,
+        "technology": 150,
+        "life": 150,
+        "world": 75,
+        "national": 75
+      }
+    },
+    "raw_dapnews.jsonl": {
+      "sha256": "e3b3922d94a1c4f0ebc11cd45299c08ea9e72c2502aeab3f152dfb6b55ad67e9",
+      "rows": 929,
+      "categories": {
+        "sport": 200,
+        "politics": 150,
+        "economy": 150,
+        "technology": 150,
+        "life": 150,
+        "entertainment": 129
+      }
+    },
+    "raw_kampucheathmey.jsonl": {
+      "sha256": "2be23c1f138aa63abe56746707425fc7f3a948f577f56480dcb6341cdbbdfb14",
+      "rows": 950,
+      "categories": {
+        "sports": 200,
+        "politics": 150,
+        "business-economic": 150,
+        "entertainment": 150,
+        "tech": 150,
+        "health": 75,
+        "belief": 75
+      }
+    },
+    "raw_kohsantepheap.jsonl": {
+      "sha256": "a012e06fd19fb12e686f2b1fa26df957dfba1317e791c9cd2ed97c622bb39b36",
+      "rows": 950,
+      "categories": {
+        "sport": 200,
+        "politic": 150,
+        "money": 150,
+        "technology": 150,
+        "entetaintment": 150,
+        "health": 150
+      }
+    }
+  }
+}

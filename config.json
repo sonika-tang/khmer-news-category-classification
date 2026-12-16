@@ -1,0 +1,56 @@
+{
+  "seed": 42,
+  "classes": ["politics", "economy", "entertainment", "sport", "technology", "life"],
+
+  "_label_map_note": "Site category slug -> project class. null = article is dropped. Every slug in the snapshot must appear here. See docs/dataset.md.",
+  "label_map": {
+    "cen": {
+      "politics": "politics",
+      "economy": "economy",
+      "entertainment": "entertainment",
+      "technology": "technology",
+      "life": "life",
+      "world": null,
+      "national": null
+    },
+    "dapnews": {
+      "politics": "politics",
+      "economy": "economy",
+      "entertainment": "entertainment",
+      "sport": "sport",
+      "technology": "technology",
+      "life": "life"
+    },
+    "kampucheathmey": {
+      "politics": "politics",
+      "business-economic": "economy",
+      "entertainment": "entertainment",
+      "sports": "sport",
+      "tech": "technology",
+      "health": "life",
+      "belief": null
+    },
+    "kohsantepheap": {
+      "politic": "politics",
+      "money": "economy",
+      "entetaintment": "entertainment",
+      "sport": "sport",
+      "technology": "technology",
+      "health": "life"
+    }
+  },
+
+  "split": {"train": 0.7, "val": 0.1, "test": 0.2},
+  "heldout_source": "dapnews",
+  "class_weight": "balanced",
+
+  "paths": {
+    "snapshot_dir": "data/ir_snapshot",
+    "dataset_raw": "data/dataset_raw.jsonl",
+    "dataset_clean": "data/dataset_clean.jsonl",
+    "splits": "data/splits.csv",
+    "validation_log": "results/validation_log.csv",
+    "results_dir": "results",
+    "models_dir": "models"
+  }
+}
