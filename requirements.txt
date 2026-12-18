@@ -1,9 +1,9 @@
-# Python 3.11+. Pinned so all laptops (and Colab) get the same results.
-# Shared libraries use the same pins as the IR project, so one virtual env can serve both.
+# Exact versions the project is developed and tested with (Python 3.14, conda base environment).
+# Pinned so every laptop (and Colab) gets the same results: install with `pip install -r requirements.txt`.
 
 # Data + classical models
-numpy==2.4.6
-pandas==3.1.1
+numpy==2.5.4
+pandas==3.0.6
 scikit-learn==1.9.1
 joblib==1.6.0
 
@@ -15,7 +15,7 @@ matplotlib==3.11.2
 seaborn==0.13.2
 
 # Notebooks
-jupyterlab==4.7.0
+jupyterlab==4.6.7
 ipykernel==7.4.0
 
 # Transformer (XLM-RoBERTa). Large install; on Colab only these lines are needed.
@@ -28,4 +28,4 @@ accelerate==1.16.0
 streamlit==1.67.0
 
 # Utilities
-tqdm==4.70.1
+tqdm==4.70.0
