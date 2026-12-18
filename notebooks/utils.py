@@ -56,7 +56,9 @@ def load_data(version: str = "clean", split_column: str = "split", include_test:
     return tuple(parts)
 
 
-ZERO_WIDTH = re.compile("[]")
+# Invisible characters, written as escape codes so editors can't drop them:
+# zero-width space, zero-width non-joiner, zero-width joiner, word joiner, byte-order mark.
+ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
 
 
 def normalize(text: str) -> str:
