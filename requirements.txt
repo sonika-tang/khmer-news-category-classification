@@ -27,5 +27,8 @@ accelerate==1.16.0
 # Demo
 streamlit==1.67.0
 
+# Tests
+pytest==9.2.0
+
 # Utilities
 tqdm==4.70.0

@@ -1,0 +1,2 @@
+# Data files are checksummed: never convert line endings (see data/ir_snapshot/MANIFEST.json).
+data/** -text

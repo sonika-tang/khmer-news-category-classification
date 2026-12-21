@@ -44,11 +44,29 @@
   "heldout_source": "dapnews",
   "class_weight": "balanced",
 
+  "_near_duplicate_note": "D2: character 5-gram TF-IDF cosine, raw and normalized text. d5_observations are pairs noticed during the D5 review; all candidates await manual review.",
+  "near_duplicate": {
+    "threshold": 0.8,
+    "overlap_threshold": 0.75,
+    "d5_observations": [
+      ["ks_2305048", "ks_2298398"],
+      ["ks_2303373", "ks_2300467"],
+      ["cen_759434", "cen_759251"],
+      ["cen_764419", "cen_764637"],
+      ["cen_751589", "cen_759169"],
+      ["cen_695952", "cen_699020"]
+    ]
+  },
+
   "paths": {
     "snapshot_dir": "data/ir_snapshot",
     "dataset_raw": "data/dataset_raw.jsonl",
     "dataset_clean": "data/dataset_clean.jsonl",
     "splits": "data/splits.csv",
+    "d1_exclusions": "data/review/d1_exclusions.csv",
+    "d5_review": "data/review/d5_review.csv",
+    "duplicate_review": "data/review/duplicate_review.csv",
+    "label_decisions": "data/review/label_decisions.csv",
     "validation_log": "results/validation_log.csv",
     "results_dir": "results",
     "models_dir": "models"

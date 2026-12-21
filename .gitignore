@@ -1,6 +1,9 @@
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+# Local tests - do not push to GitHub
+tests/
 .venv/
 venv/
 .env
@@ -11,14 +14,32 @@ venv/
 # EDA working file: label-reading sheet for the team (upload to Google Sheets, don't commit)
 data/label_reading_sample.csv
 
-# Trained models (too large for git; share via Drive if needed)
+# Trained models and model caches (too large for git; share via Drive if needed)
 models/*
 !models/.gitkeep
+.cache/
+huggingface/
+*.joblib
+*.pt
+*.safetensors
+
+# Large experiment outputs (keep the small logs, tables and figures in results/)
+results/checkpoints/
+results/runs/
+wandb/
 
 # OS / editors
 .DS_Store
+Thumbs.db
+desktop.ini
 .vscode/
 .idea/
+*.swp
+
+# Temporary files and logs
+*.tmp
+*.log
+~$*
 
 # Streamlit
 .streamlit/secrets.toml
