@@ -1,0 +1,212 @@
+{
+  "status": "frozen",
+  "dataset_version": "1.0",
+  "freeze_date": "2026-12-21",
+  "sha256": {
+    "dataset_raw": "79ddbea7f2a558b56e38ede08e8ea3e7460acb4f2a9667643999824a674c4676",
+    "dataset_clean": "3a8cf842a924bea9d1a9252ea4a67da8c7ad61b4c0f0ef10cbd1a942cc17296d",
+    "splits": "ab568cd9a28a003bfd44ba8ca14cf9ce5edbf10f5809318d01eda876cb9ef6f2",
+    "d1_exclusions": "6765983174b9c07b28346cd52ed410f5fb3cf6b033b794d9ad992b9c0531f7c6",
+    "d5_review": "a2516544930e89c59e1c65b1c1f2c40cdaaeef4d7b7fe86f4c0f2310e303ed01",
+    "duplicate_review": "dab40d60063f1c276afbd143ee6fb74abcc0dad7ad20ba1bd2ad55693afc1184",
+    "label_decisions": "81a159ded910d6c732297c7b2b0c7ada2e4ae7170b28c99c8108575e15f2f20c",
+    "uncertain_labels": "7e6f2fafc8f3746d911b5dd7cc200f47dfac3101a28c8dc6ee5473ecc0ea946a",
+    "snapshot_manifest": "4bbaf03ab687b82e9d0bd110f4a355a8d97ff5c7534aad8c576be716ffd6c56c",
+    "settings": "fca0c183beab48afc5faeb5545d53eb6174af72cf9201153e0d87ad75850fead"
+  },
+  "classes": [
+    "politics",
+    "economy",
+    "entertainment",
+    "sport",
+    "technology",
+    "life"
+  ],
+  "counts": {
+    "raw": 3504,
+    "excluded_d1": 27,
+    "excluded_d5": 166,
+    "cleaned": 3311,
+    "unscored_uncertain_label": 16,
+    "with_label": 3295,
+    "duplicate_groups": 25,
+    "split": {
+      "train": {
+        "total": 2303,
+        "politics": 425,
+        "economy": 403,
+        "entertainment": 344,
+        "sport": 436,
+        "technology": 328,
+        "life": 367
+      },
+      "val": {
+        "total": 329,
+        "politics": 61,
+        "economy": 58,
+        "entertainment": 49,
+        "sport": 62,
+        "technology": 47,
+        "life": 52
+      },
+      "test": {
+        "total": 663,
+        "politics": 122,
+        "economy": 116,
+        "entertainment": 100,
+        "sport": 125,
+        "technology": 95,
+        "life": 105
+      },
+      "unscored": {
+        "total": 16
+      }
+    },
+    "split_heldout": {
+      "train": {
+        "total": 2091,
+        "politics": 401,
+        "economy": 389,
+        "entertainment": 317,
+        "sport": 368,
+        "technology": 288,
+        "life": 328
+      },
+      "val": {
+        "total": 302,
+        "politics": 58,
+        "economy": 57,
+        "entertainment": 46,
+        "sport": 53,
+        "technology": 41,
+        "life": 47
+      },
+      "test": {
+        "total": 897,
+        "politics": 149,
+        "economy": 131,
+        "entertainment": 129,
+        "sport": 200,
+        "technology": 139,
+        "life": 149
+      },
+      "unscored": {
+        "total": 21
+      }
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "classes": [
+      "politics",
+      "economy",
+      "entertainment",
+      "sport",
+      "technology",
+      "life"
+    ],
+    "label_map": {
+      "cen": {
+        "politics": "politics",
+        "economy": "economy",
+        "entertainment": "entertainment",
+        "technology": "technology",
+        "life": "life",
+        "world": null,
+        "national": null
+      },
+      "dapnews": {
+        "politics": "politics",
+        "economy": "economy",
+        "entertainment": "entertainment",
+        "sport": "sport",
+        "technology": "technology",
+        "life": "life"
+      },
+      "kampucheathmey": {
+        "politics": "politics",
+        "business-economic": "economy",
+        "entertainment": "entertainment",
+        "sports": "sport",
+        "tech": "technology",
+        "health": "life",
+        "belief": null
+      },
+      "kohsantepheap": {
+        "politic": "politics",
+        "money": "economy",
+        "entetaintment": "entertainment",
+        "sport": "sport",
+        "technology": "technology",
+        "health": "life"
+      }
+    },
+    "split": {
+      "train": 0.7,
+      "val": 0.1,
+      "test": 0.2
+    },
+    "heldout_source": "dapnews",
+    "near_duplicate": {
+      "threshold": 0.8,
+      "overlap_threshold": 0.75,
+      "d5_observations": [
+        [
+          "ks_2305048",
+          "ks_2298398"
+        ],
+        [
+          "ks_2303373",
+          "ks_2300467"
+        ],
+        [
+          "cen_759434",
+          "cen_759251"
+        ],
+        [
+          "cen_764419",
+          "cen_764637"
+        ],
+        [
+          "cen_751589",
+          "cen_759169"
+        ],
+        [
+          "cen_695952",
+          "cen_699020"
+        ]
+      ]
+    }
+  },
+  "frozen_by": "decision of the project owner, after all validation checks passed",
+  "models_trained_on_this_dataset": "none",
+  "preprocessing": {
+    "text": "clean_text() in notebooks/utils.py: Unicode NFC, zero-width characters, spelling, digits and spacing, then boilerplate removal",
+    "tokens": "khmer-nltk word segmentation of the cleaned text",
+    "python": "3.14.11",
+    "khmer-nltk": "1.6",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  },
+  "duplicate_policy": {
+    "rule": "No article is deleted. Groups never cross splits. Canonical article: the smallest ID, which names the group_id.",
+    "groups_of_excluded_articles": {
+      "cen_764419": [
+        "cen_764637"
+      ],
+      "ks_2295066": [
+        "ks_2298398",
+        "ks_2305048"
+      ],
+      "ks_2300467": [
+        "ks_2303373"
+      ]
+    }
+  },
+  "validation": {
+    "notebook_checks": "passed",
+    "independent_rebuild": "passed: a second build from the raw data and review files gave byte-identical dataset_clean.jsonl and splits.csv",
+    "local_tests": "168 passed, 0 failed, 0 skipped (local pytest suite, not in the repository)"
+  }
+}

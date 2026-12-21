@@ -163,3 +163,21 @@ The numbers now match the execution order. Earlier entries in this log use the n
 | `06_final_evaluation` | `07_final_evaluation` |
 
 `03_eda_clean` repeats only the raw-EDA steps whose answer changes with cleaning. No data or decision changed.
+
+## 2026-12-21: final label decisions, last duplicate pairs and dataset freeze
+All decisions are the project owner's.
+- **Label sample (115 articles, three reviewers):** 89 correct, 18 wrong, 4 ambiguous, 4 without a majority. Four labels
+  corrected: `dap_505429` and `ks_1834530` to economy, `ks_2015362` to life, `cen_885070` to sport. Now 45 label changes.
+- **Uncertain labels:** the other 22 articles are listed in the new `data/review/uncertain_labels.csv`. Six were already
+  excluded by D5. The other 16 stay in the files with an empty `label` and the split `unscored`. The four existing
+  review files keep their columns.
+- **Duplicates:** the last 14 pairs are decided (5 duplicate, 9 not duplicate): 30 / 45 / 0 pending. The three new groups
+  hold only articles excluded by D5, so no article and no split changed because of them.
+- **Splits:** `split` 2,318 / 329 / 664 became **2,303 / 329 / 663** and 16 unscored. `split_heldout` 2,100 / 303 / 903 and
+  5 unscored became **2,091 / 302 / 897** and 21 unscored. The method did not change. 15 other articles moved in `split`
+  and 3 in `split_heldout`, because the quotas of their class and website changed.
+- **Loader:** `load_data` never returns an unscored article and stops if one without a valid class is in a split.
+- **Freeze:** dataset version **1.0**, `data/freeze_manifest.json`. Section 11 of notebook 02 checks the files against it.
+  The website shortcut check (section 4.4) was not repeated: its input, the raw politics articles, did not change.
+- No model has been trained. The tests are kept locally and are not part of the repository.
+- Still open, not blocking: `cen_575705` and `cen_822296` keep their labels pending a separate review.

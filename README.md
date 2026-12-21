@@ -36,9 +36,9 @@ effect of text cleaning and how well the models generalize to an unseen news sou
 | Stage | State |
 |---|---|
 | Data collection and label mapping | Done |
-| Cleaning, duplicate review, label review, splits | Done, awaiting team approval. **The dataset is not frozen** |
+| Cleaning, duplicate review, label review, splits | Done. **Dataset version 1.0 is frozen** (2026-12-21, by decision of the project owner) |
 | Exploratory analysis (`01_eda_raw`, `03_eda_clean`) | Done |
-| Model training (`04` to `06`) | **Not started**: the notebooks are outlines |
+| Model training (`04` to `06`) | **Not started**: the notebooks are outlines and no model has been trained on the frozen dataset |
 | Final evaluation (`07`) and demo | Not started; the demo needs a trained model |
 
 ## Objectives
@@ -74,14 +74,15 @@ Labels come from each website's own section, mapped to a shared six-class scheme
 [`config.json`](config.json). The class counts above are before the exclusions. For provenance,
 the label mapping, crawl credit, ethics and known biases, see [docs/dataset.md](docs/dataset.md).
 
-After the approved exclusions, **3,311 articles** remain:
+After the approved exclusions, **3,311 articles** remain. 16 of them have an uncertain label and are `unscored`:
+kept in the files, but never used for training, validation or testing. The other **3,295** have a class:
 
 | Class | politics | economy | entertainment | sport | technology | life |
 |---|---:|---:|---:|---:|---:|---:|
-| Articles | 610 | 579 | 497 | 623 | 478 | 524 |
+| Articles | 608 | 577 | 493 | 623 | 470 | 524 |
 
 27 articles were excluded as unusable (26 English-only, 1 audio introduction) and 166 as out of scope
-(heritage-culture and horoscopes); 41 labels differ from the site label.
+(heritage-culture and horoscopes); 45 labels differ from the site label.
 
 ### Data preparation workflow
 
@@ -91,7 +92,7 @@ After the approved exclusions, **3,311 articles** remain:
 2. Apply the approved exclusions (D1, D5) and label decisions.
 3. Clean and segment the text.
 4. Find near-duplicate candidates, apply the saved review verdicts and group the articles.
-5. Assign splits, write the outputs and validate them.
+5. Assign splits, write the outputs, validate them and compare them with the freeze manifest.
 
 Decisions are recorded in `data/review/`; the raw data is never edited.
 
@@ -104,16 +105,17 @@ not hold reasons, reviewer notes or approval history.
 |---|---|---|---|
 | `d1_exclusions.csv` | 27 unusable articles | `doc_id, original_label, decision` | `decision`: `EXCLUDE` |
 | `d5_review.csv` | 207 scope and label decisions | `doc_id, original_label, final_action, final_label` | `final_action`: `keep` or `exclude`; `final_label`: a class, empty if excluded |
-| `duplicate_review.csv` | 75 candidate duplicate pairs | `doc_id_a, doc_id_b, verdict` | `verdict`: `duplicate`, `not_duplicate`, or empty (pending) |
-| `label_decisions.csv` | 4 later label decisions | `doc_id, original_label, final_label` | `final_label`: a class |
+| `duplicate_review.csv` | 75 candidate duplicate pairs | `doc_id_a, doc_id_b, verdict` | `verdict`: `duplicate` or `not_duplicate` (empty would mean pending; none is) |
+| `label_decisions.csv` | 8 later label decisions | `doc_id, original_label, final_label` | `final_label`: a class |
+| `uncertain_labels.csv` | 22 articles without a reliable label | `doc_id, original_label` | none: being listed is the decision |
 
 "A class" is one of the six in `config.json`; `original_label` is the label in the raw dataset.
 
 ### Duplicate review
 
-75 candidate pairs: **25 duplicate, 36 not duplicate, 14 pending** (each pending pair involves an excluded
-article). The verdicts are the project owner's. No article is deleted: both articles of a duplicate pair are
-kept and always share a split.
+75 candidate pairs: **30 duplicate, 45 not duplicate, none pending**. The verdicts are the project owner's. 25
+pairs have both articles in the dataset: neither is deleted, and they always share a split. The other 5 pairs only
+involve excluded articles.
 
 ### Label review
 
@@ -121,6 +123,9 @@ kept and always share a split.
   recommendations were AI-assisted and accepted by the project owner; this is **not** a team consensus.
 - Two duplicate pairs had conflicting labels. `cen_929226` changed from politics to sport and `dap_626506`
   from economy to entertainment (`data/review/label_decisions.csv`).
+- Three reviewers read a sample of 115 articles. By majority 89 labels are correct, 18 wrong, 4 ambiguous and 4 have
+  no majority. Four wrong labels were corrected (`dap_505429` and `ks_1834530` to economy, `ks_2015362` to life,
+  `cen_885070` to sport). The other 22 articles are uncertain: 6 were already excluded and 16 are `unscored`.
 
 ## Methodology
 
@@ -143,11 +148,12 @@ IR snapshot ─► label mapping ─► review decisions ─► cleaning & norma
   position comes from a hash of the seed and its ID, so the splits are reproducible.
 - **DAP source-holdout experiment:** a second split (`split_heldout`) tests on every DAP News article and
   trains on the other three sources. Articles grouped with a DAP article are left out (`unscored`).
+- **Uncertain labels:** the 16 articles have an empty `label` and are `unscored` in both columns.
 
 | Column | train | val | test | unscored |
 |---|---:|---:|---:|---:|
-| `split` | 2,318 | 329 | 664 | |
-| `split_heldout` | 2,100 | 303 | 903 | 5 |
+| `split` | 2,303 | 329 | 663 | 16 |
+| `split_heldout` | 2,091 | 302 | 897 | 21 |
 
 Planned modeling (not yet run):
 - **Features:** TF-IDF on word and character n-grams for the classical models. XLM-RoBERTa uses its
@@ -171,11 +177,12 @@ Planned modeling (not yet run):
 │   ├── dataset_raw.jsonl       Labeled, deduplicated text as scraped        ┐
 │   ├── dataset_clean.jsonl     Cleaned and segmented text                   ├ generated by notebook 02
 │   ├── splits.csv              Labels, groups and split assignments          ┘
+│   ├── freeze_manifest.json    Checksums, counts and settings of the frozen dataset
 │   └── review/                 Exclusion, label and duplicate decision records
 ├── notebooks/
 │   ├── 01_eda_raw.ipynb        Exploratory analysis of the raw data, decisions D1–D12
 │   ├── 02_prepare_clean.ipynb  Label mapping, cleaning, duplicate groups, splits, validation
-│   ├── 03_eda_clean.ipynb      Short analysis of the cleaned data and splits
+│   ├── 03_eda_clean.ipynb      Analysis of the cleaned data, charts for the presentation
 │   ├── 04_tfidf_logreg.ipynb   TF-IDF + Logistic Regression, majority-class baseline
 │   ├── 05_tfidf_svm.ipynb      TF-IDF + SVM, raw vs. cleaned text
 │   ├── 06_xlmr.ipynb           XLM-RoBERTa fine-tuning (GPU)
@@ -184,7 +191,6 @@ Planned modeling (not yet run):
 ├── docs/
 │   ├── dataset.md              Data card: sources, labels, counts, ethics, biases
 │   └── progress_log.md         Dated record of work and decisions
-├── tests/                      pytest checks of the pipeline, with records of approved decisions
 ├── results/
 │   └── validation_log.csv      Every validation run: model, settings, metrics, cost
 ├── models/                     Trained models (not tracked by git)
@@ -221,18 +227,15 @@ jupyter lab
 |---|---|---|
 | 1 | `01_eda_raw` | Findings recorded in `docs/progress_log.md`; decisions D1–D12 |
 | 2 | `02_prepare_clean` | `data/dataset_clean.jsonl`, `data/splits.csv`, `data/review/duplicate_review.csv` |
-| 3 | `03_eda_clean` | Tables only: reads the cleaned data and splits |
+| 3 | `03_eda_clean` | Tables and findings about the cleaned data; five charts in `results/` |
 | 4 | `04`–`06` model notebooks | Models in `models/`, metrics in `results/validation_log.csv` |
 | 5 | `07_final_evaluation` | Test metrics, confusion matrices and comparison in `results/` |
 
 Notebooks import `utils.py` from the same folder, so start Jupyter from the repository root or from
 `notebooks/`. To run `06_xlmr.ipynb` on Google Colab, use the setup cell at the top of the notebook.
 
-To check the datasets and the preparation code:
-
-```bash
-python -m pytest tests      # a few minutes: it rebuilds the datasets
-```
+To check the dataset, run notebook 02: it rebuilds every file, validates it and stops if anything differs from the
+freeze manifest (a few minutes). The project owner also has a local pytest suite, which is not part of this repository.
 
 Notebook 02 can also be run without the Jupyter interface. It rewrites the generated files:
 
@@ -244,14 +247,14 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_prepare_clean.i
 
 - **Fixed snapshot:** `data/ir_snapshot/` is never modified. Its source commit and SHA-256 checksums are
   recorded in `MANIFEST.json` and verified by notebook 02.
-- **Splits:** not frozen yet. After team approval they will be frozen with checksums, so every model trains
-  and evaluates on the same articles.
+- **Frozen dataset:** `data/freeze_manifest.json` holds the SHA-256 checksums of the dataset, splits and review
+  files, so every model trains and evaluates on the same articles. Section 11 of notebook 02 checks them.
 - **Fixed seed:** a single random seed (`42`) is set in `config.json`.
 - **Pinned dependencies:** exact package versions are listed in `requirements.txt`.
 - **Shared preprocessing:** text cleaning is defined once in `notebooks/utils.py` and used by every
   model and by the demo.
 - **Test-set discipline:** only `07_final_evaluation.ipynb` evaluates on the test split (notebook 02 reads
-  it only to check IDs and labels, notebook 03 only to count articles and their length).
+  it only to check IDs and labels, notebook 03 only to describe the dataset, never for vocabulary).
 - **Experiment log:** every validation run is appended to `results/validation_log.csv`.
 
 ## Results
@@ -284,10 +287,11 @@ not redistribute it, and do not treat this repository as granting a license to t
 
 ## Known limitations
 
-- The 115-article label sample is not adjudicated, so some site labels are probably wrong.
+- Only a sample of 115 labels was read by three reviewers, and 18 of those labels were wrong. Some of the unread site
+  labels are therefore probably wrong too.
 - Rewrites, paraphrases and pairs just under the duplicate thresholds are not detected.
-- 17 pairs judged not duplicates still have high text overlap across test and train or validation.
-- Classes are unevenly spread over sources (CEN has only 23 sport and 35 technology articles).
+- 16 pairs judged not duplicates still have high text overlap across test and train or validation.
+- Classes are unevenly spread over sources (CEN has only 24 sport and 34 technology articles).
 - Site style and publication period can act as shortcuts, so random splits may overstate performance. After
   cleaning, a simple model still guesses the website of a politics article 79% of the time (chance: 25%).
 

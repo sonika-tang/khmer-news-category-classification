@@ -21,7 +21,7 @@ cen_930761,politics,politics,cen,g_cen_930761,singleton,no,train,train
 cen_930754,politics,politics,cen,g_cen_930754,singleton,no,train,train
 cen_930723,politics,politics,cen,g_cen_930723,singleton,no,train,train
 cen_930714,politics,politics,cen,g_cen_930714,singleton,no,val,val
-cen_930694,politics,politics,cen,g_cen_930694,singleton,no,train,train
+cen_930694,,politics,cen,g_cen_930694,singleton,no,unscored,unscored
 cen_930661,politics,politics,cen,g_cen_930661,singleton,no,val,val
 cen_930650,politics,politics,cen,g_cen_930650,singleton,no,train,train
 cen_930635,politics,politics,cen,g_cen_930635,singleton,no,val,val
@@ -120,7 +120,7 @@ cen_928134,politics,politics,cen,g_cen_928134,singleton,no,train,train
 cen_928119,politics,politics,cen,g_cen_928119,singleton,no,train,train
 cen_928083,politics,politics,cen,g_cen_928083,singleton,no,train,train
 cen_928009,politics,politics,cen,g_cen_928009,singleton,no,train,train
-cen_927958,politics,politics,cen,g_cen_927958,singleton,no,train,train
+cen_927958,,politics,cen,g_cen_927958,singleton,no,unscored,unscored
 cen_927928,politics,politics,cen,g_cen_927928,singleton,no,train,train
 cen_927920,politics,politics,cen,g_cen_927920,singleton,no,test,train
 cen_927838,politics,politics,cen,g_cen_927838,singleton,no,val,val
@@ -302,7 +302,7 @@ cen_916309,sport,economy,cen,g_cen_916309,singleton,no,train,train
 cen_931092,entertainment,entertainment,cen,g_cen_931092,singleton,no,train,train
 cen_931071,entertainment,entertainment,cen,g_cen_931071,singleton,no,train,train
 cen_930084,entertainment,entertainment,cen,g_cen_930084,singleton,no,train,train
-cen_928959,entertainment,entertainment,cen,g_cen_928959,singleton,no,test,val
+cen_928959,,entertainment,cen,g_cen_928959,singleton,no,unscored,unscored
 cen_928746,sport,entertainment,cen,g_cen_928746,singleton,no,train,train
 cen_927302,entertainment,entertainment,cen,g_cen_927302,singleton,no,train,train
 cen_926616,entertainment,entertainment,cen,g_cen_926616,singleton,no,train,train
@@ -314,7 +314,7 @@ cen_917376,entertainment,entertainment,cen,g_cen_917376,singleton,no,train,train
 cen_915574,sport,entertainment,cen,g_cen_915574,singleton,no,train,train
 cen_913456,sport,entertainment,cen,g_cen_913456,approved,no,train,train
 cen_912486,entertainment,entertainment,cen,g_cen_912486,singleton,no,train,train
-cen_908894,entertainment,entertainment,cen,g_cen_908894,singleton,no,train,train
+cen_908894,entertainment,entertainment,cen,g_cen_908894,singleton,no,test,train
 cen_906846,entertainment,entertainment,cen,g_cen_906846,singleton,no,train,train
 cen_906674,entertainment,entertainment,cen,g_cen_906674,singleton,no,train,train
 cen_906027,entertainment,entertainment,cen,g_cen_906027,singleton,no,train,train
@@ -332,13 +332,13 @@ cen_894014,entertainment,entertainment,cen,g_cen_894014,singleton,no,train,train
 cen_892764,entertainment,entertainment,cen,g_cen_892764,singleton,no,train,train
 cen_891767,entertainment,entertainment,cen,g_cen_891767,singleton,no,val,val
 cen_889086,entertainment,entertainment,cen,g_cen_889086,singleton,no,train,train
-cen_885070,entertainment,entertainment,cen,g_cen_885070,singleton,no,test,train
+cen_885070,sport,entertainment,cen,g_cen_885070,singleton,no,test,train
 cen_884953,entertainment,entertainment,cen,g_cen_884953,singleton,no,train,train
 cen_879844,sport,entertainment,cen,g_cen_879844,singleton,no,train,train
 cen_878658,entertainment,entertainment,cen,g_cen_878658,singleton,no,test,train
 cen_878473,sport,entertainment,cen,g_cen_878473,approved,no,train,unscored
 cen_877658,entertainment,entertainment,cen,g_cen_877658,singleton,no,test,train
-cen_877299,sport,entertainment,cen,g_cen_877299,singleton,no,test,train
+cen_877299,sport,entertainment,cen,g_cen_877299,singleton,no,train,train
 cen_876456,entertainment,entertainment,cen,g_cen_876456,singleton,no,train,train
 cen_875522,entertainment,entertainment,cen,g_cen_875522,singleton,no,train,train
 cen_875434,entertainment,entertainment,cen,g_cen_875434,singleton,no,test,train
@@ -386,7 +386,7 @@ cen_817280,entertainment,entertainment,cen,g_cen_817280,singleton,no,train,train
 cen_816210,entertainment,entertainment,cen,g_cen_816210,singleton,no,test,train
 cen_815978,entertainment,entertainment,cen,g_cen_815978,singleton,no,train,train
 cen_815811,entertainment,entertainment,cen,g_cen_815811,singleton,no,train,train
-cen_815318,entertainment,entertainment,cen,g_cen_815318,singleton,no,train,train
+cen_815318,entertainment,entertainment,cen,g_cen_815318,singleton,no,test,train
 cen_814435,entertainment,entertainment,cen,g_cen_814435,singleton,no,val,val
 cen_813674,entertainment,entertainment,cen,g_cen_813674,singleton,no,train,train
 cen_812757,entertainment,entertainment,cen,g_cen_812757,singleton,no,train,train
@@ -402,7 +402,7 @@ cen_807425,entertainment,entertainment,cen,g_cen_807425,singleton,no,test,train
 cen_804191,entertainment,entertainment,cen,g_cen_804191,singleton,no,train,train
 cen_803352,entertainment,entertainment,cen,g_cen_803352,singleton,no,val,val
 cen_803142,entertainment,entertainment,cen,g_cen_803142,singleton,no,train,train
-cen_802484,entertainment,entertainment,cen,g_cen_802484,singleton,no,train,train
+cen_802484,,entertainment,cen,g_cen_802484,singleton,no,unscored,unscored
 cen_802355,entertainment,entertainment,cen,g_cen_802355,singleton,no,train,train
 cen_801850,entertainment,entertainment,cen,g_cen_801850,singleton,no,train,train
 cen_801421,entertainment,entertainment,cen,g_cen_801421,singleton,no,train,train
@@ -440,7 +440,7 @@ cen_756818,entertainment,entertainment,cen,g_cen_756818,singleton,no,val,val
 cen_755874,entertainment,entertainment,cen,g_cen_755874,singleton,no,train,train
 cen_749901,entertainment,entertainment,cen,g_cen_749901,singleton,no,test,train
 cen_749826,entertainment,entertainment,cen,g_cen_749826,singleton,no,test,train
-cen_745627,entertainment,entertainment,cen,g_cen_745627,singleton,no,test,train
+cen_745627,entertainment,entertainment,cen,g_cen_745627,singleton,no,test,val
 cen_742656,entertainment,entertainment,cen,g_cen_742656,singleton,no,train,train
 cen_741199,sport,entertainment,cen,g_cen_741199,singleton,no,train,train
 cen_740220,entertainment,entertainment,cen,g_cen_740220,singleton,no,val,val
@@ -465,7 +465,7 @@ cen_884267,politics,technology,cen,g_cen_884267,singleton,no,train,train
 cen_876232,politics,technology,cen,g_cen_876232,singleton,no,val,val
 cen_875030,technology,technology,cen,g_cen_875030,singleton,no,train,train
 cen_874976,technology,technology,cen,g_cen_874976,singleton,no,train,train
-cen_869921,technology,technology,cen,g_cen_869921,singleton,no,train,train
+cen_869921,technology,technology,cen,g_cen_869921,singleton,no,test,train
 cen_858126,technology,technology,cen,g_cen_858126,singleton,no,train,train
 cen_854084,politics,technology,cen,g_cen_854084,singleton,no,train,train
 cen_850797,politics,technology,cen,g_cen_850797,singleton,no,train,train
@@ -474,7 +474,7 @@ cen_832260,technology,technology,cen,g_cen_832260,singleton,no,test,train
 cen_823840,technology,technology,cen,g_cen_823840,singleton,no,train,train
 cen_817080,technology,technology,cen,g_cen_817080,singleton,no,train,train
 cen_817002,technology,technology,cen,g_cen_817002,singleton,no,train,train
-cen_814612,technology,technology,cen,g_cen_814612,singleton,no,test,val
+cen_814612,,technology,cen,g_cen_814612,singleton,no,unscored,unscored
 cen_813820,technology,technology,cen,g_cen_813820,singleton,no,train,train
 cen_801155,technology,technology,cen,g_cen_801155,singleton,no,train,train
 cen_801059,entertainment,technology,cen,g_cen_801059,singleton,no,val,val
@@ -488,7 +488,7 @@ cen_720686,entertainment,technology,cen,g_cen_720686,singleton,no,train,train
 cen_720228,entertainment,technology,cen,g_cen_720228,singleton,no,train,train
 cen_718771,entertainment,technology,cen,g_cen_718771,singleton,no,train,train
 cen_701252,technology,technology,cen,g_cen_701252,singleton,no,train,train
-cen_700838,technology,technology,cen,g_cen_700838,singleton,no,test,train
+cen_700838,technology,technology,cen,g_cen_700838,singleton,no,test,val
 cen_698533,politics,technology,cen,g_cen_698533,singleton,no,train,train
 cen_676043,technology,technology,cen,g_cen_676043,singleton,no,val,val
 cen_672792,technology,technology,cen,g_cen_672792,singleton,no,train,train
@@ -829,7 +829,7 @@ dap_555055,economy,economy,dapnews,g_dap_555055,singleton,no,train,test
 dap_552979,economy,economy,dapnews,g_dap_552979,singleton,no,train,test
 dap_548433,economy,economy,dapnews,g_dap_548433,singleton,no,test,test
 dap_546920,economy,economy,dapnews,g_dap_546920,singleton,no,test,test
-dap_544878,economy,economy,dapnews,g_dap_544878,singleton,no,train,test
+dap_544878,,economy,dapnews,g_dap_544878,singleton,no,unscored,unscored
 dap_537902,economy,economy,dapnews,g_dap_537902,singleton,no,train,test
 dap_537075,economy,economy,dapnews,g_dap_537075,singleton,no,train,test
 dap_528506,economy,economy,dapnews,g_dap_528506,singleton,no,train,test
@@ -855,7 +855,7 @@ dap_465412,economy,economy,dapnews,g_dap_465412,singleton,no,train,test
 dap_464589,economy,economy,dapnews,g_dap_464589,singleton,no,train,test
 dap_463739,economy,economy,dapnews,g_dap_463739,singleton,no,val,test
 dap_462667,economy,economy,dapnews,g_dap_462667,singleton,no,train,test
-dap_459926,economy,economy,dapnews,g_dap_459926,singleton,no,val,test
+dap_459926,economy,economy,dapnews,g_dap_459926,singleton,no,test,test
 dap_459919,economy,economy,dapnews,g_dap_459919,singleton,no,train,test
 dap_457856,economy,economy,dapnews,g_dap_457856,singleton,no,train,test
 dap_457227,economy,economy,dapnews,g_dap_457227,singleton,no,test,test
@@ -880,7 +880,7 @@ dap_447499,economy,economy,dapnews,g_dap_447499,singleton,no,val,test
 dap_447264,economy,economy,dapnews,g_dap_447264,singleton,no,test,test
 dap_447183,economy,economy,dapnews,g_dap_447183,singleton,no,train,test
 dap_446315,economy,economy,dapnews,g_dap_446315,singleton,no,train,test
-dap_446302,economy,economy,dapnews,g_dap_446302,singleton,no,test,test
+dap_446302,economy,economy,dapnews,g_dap_446302,singleton,no,train,test
 dap_443910,economy,economy,dapnews,g_dap_443910,singleton,no,train,test
 dap_432494,economy,economy,dapnews,g_dap_432494,singleton,no,val,test
 dap_431511,economy,economy,dapnews,g_dap_431511,singleton,no,train,test
@@ -1018,7 +1018,7 @@ dap_78889,entertainment,entertainment,dapnews,g_dap_78889,singleton,no,train,tes
 dap_78182,entertainment,entertainment,dapnews,g_dap_78182,singleton,no,train,test
 dap_78023,entertainment,entertainment,dapnews,g_dap_78023,singleton,no,train,test
 dap_77242,entertainment,entertainment,dapnews,g_dap_77242,singleton,no,test,test
-dap_68937,entertainment,entertainment,dapnews,g_dap_68937,singleton,no,train,test
+dap_68937,,entertainment,dapnews,g_dap_68937,singleton,no,unscored,unscored
 dap_68265,entertainment,entertainment,dapnews,g_dap_68265,singleton,no,train,test
 dap_67256,entertainment,entertainment,dapnews,g_dap_67256,singleton,no,train,test
 dap_63314,entertainment,entertainment,dapnews,g_dap_63314,singleton,no,val,test
@@ -1277,13 +1277,13 @@ dap_511226,technology,technology,dapnews,g_dap_511226,singleton,no,train,test
 dap_506902,technology,technology,dapnews,g_dap_506902,singleton,no,train,test
 dap_506592,technology,technology,dapnews,g_dap_506592,singleton,no,train,test
 dap_506103,technology,technology,dapnews,g_dap_506103,singleton,no,test,test
-dap_505429,technology,technology,dapnews,g_dap_505429,singleton,no,val,test
+dap_505429,economy,technology,dapnews,g_dap_505429,singleton,no,val,test
 dap_505378,technology,technology,dapnews,g_dap_505378,singleton,no,train,test
 dap_505034,technology,technology,dapnews,g_dap_505034,singleton,no,train,test
 dap_504537,technology,technology,dapnews,g_dap_504537,singleton,no,train,test
 dap_504276,technology,technology,dapnews,g_dap_504276,singleton,no,test,test
 dap_504128,technology,technology,dapnews,g_dap_504128,singleton,no,test,test
-dap_501038,technology,technology,dapnews,g_dap_501038,singleton,no,test,test
+dap_501038,technology,technology,dapnews,g_dap_501038,singleton,no,val,test
 dap_498790,technology,technology,dapnews,g_dap_498790,singleton,no,train,test
 dap_498632,technology,technology,dapnews,g_dap_498632,singleton,no,train,test
 dap_497710,technology,technology,dapnews,g_dap_497710,singleton,no,train,test
@@ -1314,7 +1314,7 @@ dap_434650,technology,technology,dapnews,g_dap_434650,singleton,no,train,test
 dap_432479,technology,technology,dapnews,g_dap_432479,singleton,no,train,test
 dap_431649,technology,technology,dapnews,g_dap_431649,singleton,no,train,test
 dap_431089,technology,technology,dapnews,g_dap_431089,singleton,no,train,test
-dap_430568,technology,technology,dapnews,g_dap_430568,singleton,no,test,test
+dap_430568,,technology,dapnews,g_dap_430568,singleton,no,unscored,unscored
 dap_429466,technology,technology,dapnews,g_dap_429466,singleton,no,train,test
 dap_426562,technology,technology,dapnews,g_dap_426562,singleton,no,train,test
 dap_417181,technology,technology,dapnews,g_dap_417181,singleton,no,train,test
@@ -1326,7 +1326,7 @@ dap_405961,technology,technology,dapnews,g_dap_405961,singleton,no,train,test
 dap_404146,technology,technology,dapnews,g_dap_404146,singleton,no,train,test
 dap_402146,technology,technology,dapnews,g_dap_402146,singleton,no,train,test
 dap_398382,technology,technology,dapnews,g_dap_398382,singleton,no,train,test
-dap_390684,technology,technology,dapnews,g_dap_390684,singleton,no,train,test
+dap_390684,technology,technology,dapnews,g_dap_390684,singleton,no,test,test
 dap_388279,technology,technology,dapnews,g_dap_388279,singleton,no,test,test
 dap_384020,technology,technology,dapnews,g_dap_384020,singleton,no,train,test
 dap_380229,technology,technology,dapnews,g_dap_380229,singleton,no,train,test
@@ -1339,7 +1339,7 @@ dap_344840,technology,technology,dapnews,g_dap_344840,singleton,no,train,test
 dap_343255,technology,technology,dapnews,g_dap_343255,singleton,no,val,test
 dap_342748,technology,technology,dapnews,g_dap_342748,singleton,no,val,test
 dap_341482,technology,technology,dapnews,g_dap_341482,singleton,no,test,test
-dap_339985,technology,technology,dapnews,g_dap_339985,singleton,no,test,test
+dap_339985,,technology,dapnews,g_dap_339985,singleton,no,unscored,unscored
 dap_334536,technology,technology,dapnews,g_dap_334536,singleton,no,train,test
 dap_331625,technology,technology,dapnews,g_dap_331625,singleton,no,train,test
 dap_328180,technology,technology,dapnews,g_dap_328180,singleton,no,train,test
@@ -1354,13 +1354,13 @@ dap_319287,technology,technology,dapnews,g_dap_319287,singleton,no,train,test
 dap_318654,technology,technology,dapnews,g_dap_318654,singleton,no,train,test
 dap_316542,technology,technology,dapnews,g_dap_316542,singleton,no,train,test
 dap_312149,technology,technology,dapnews,g_dap_312149,singleton,no,train,test
-dap_311484,technology,technology,dapnews,g_dap_311484,singleton,no,train,test
+dap_311484,,technology,dapnews,g_dap_311484,singleton,no,unscored,unscored
 dap_310394,technology,technology,dapnews,g_dap_310394,singleton,no,val,test
 dap_308704,technology,technology,dapnews,g_dap_308704,singleton,no,val,test
 dap_308068,technology,technology,dapnews,g_dap_308068,singleton,no,train,test
 dap_307051,technology,technology,dapnews,g_dap_307051,singleton,no,train,test
 dap_306928,technology,technology,dapnews,g_dap_306928,singleton,no,train,test
-dap_305813,technology,technology,dapnews,g_dap_305813,singleton,no,train,test
+dap_305813,technology,technology,dapnews,g_dap_305813,singleton,no,test,test
 dap_301252,technology,technology,dapnews,g_dap_301252,singleton,no,train,test
 dap_299615,technology,technology,dapnews,g_dap_299615,singleton,no,train,test
 dap_298406,technology,technology,dapnews,g_dap_298406,singleton,no,train,test
@@ -1479,7 +1479,7 @@ dap_205613,life,life,dapnews,g_dap_205613,singleton,no,test,test
 dap_201760,life,life,dapnews,g_dap_201760,singleton,no,test,test
 dap_199763,life,life,dapnews,g_dap_199763,singleton,no,train,test
 dap_195179,life,life,dapnews,g_dap_195179,singleton,no,train,test
-dap_195159,life,life,dapnews,g_dap_195159,singleton,no,train,test
+dap_195159,,life,dapnews,g_dap_195159,singleton,no,unscored,unscored
 dap_195146,life,life,dapnews,g_dap_195146,singleton,no,test,test
 dap_180781,life,life,dapnews,g_dap_180781,singleton,no,train,test
 dap_171645,life,life,dapnews,g_dap_171645,singleton,no,test,test
@@ -1809,7 +1809,7 @@ kt_1205872,economy,economy,kampucheathmey,g_kt_1205872,singleton,no,val,val
 kt_1205851,economy,economy,kampucheathmey,g_kt_1205851,singleton,no,test,train
 kt_1205903,economy,economy,kampucheathmey,g_kt_1205903,singleton,no,train,train
 kt_1205764,economy,economy,kampucheathmey,g_kt_1205764,singleton,no,train,train
-kt_1205743,economy,economy,kampucheathmey,g_kt_1205743,singleton,no,train,train
+kt_1205743,,economy,kampucheathmey,g_kt_1205743,singleton,no,unscored,unscored
 kt_1205664,economy,economy,kampucheathmey,g_kt_1205664,singleton,no,train,train
 kt_1205557,economy,economy,kampucheathmey,g_kt_1205557,singleton,no,train,train
 kt_1205548,economy,economy,kampucheathmey,g_kt_1205548,singleton,no,test,train
@@ -2194,7 +2194,7 @@ kt_1191460,sport,sport,kampucheathmey,g_kt_1191460,singleton,no,train,train
 kt_1191367,sport,sport,kampucheathmey,g_kt_1191367,singleton,no,train,train
 kt_1191124,sport,sport,kampucheathmey,g_kt_1191124,singleton,no,train,train
 kt_1191013,sport,sport,kampucheathmey,g_kt_1191013,singleton,no,test,train
-kt_1192135,sport,sport,kampucheathmey,g_kt_1192135,singleton,no,train,train
+kt_1192135,,sport,kampucheathmey,g_kt_1192135,singleton,no,unscored,unscored
 kt_1191924,sport,sport,kampucheathmey,g_kt_1191924,singleton,no,train,train
 kt_1191939,sport,sport,kampucheathmey,g_kt_1191939,singleton,no,train,train
 kt_1191671,sport,sport,kampucheathmey,g_kt_1191671,singleton,no,train,train
@@ -2214,7 +2214,7 @@ kt_1159366,technology,technology,kampucheathmey,g_kt_1159366,singleton,no,train,
 kt_1134212,technology,technology,kampucheathmey,g_kt_1134212,singleton,no,train,train
 kt_1131640,technology,technology,kampucheathmey,g_kt_1131640,singleton,no,train,train
 kt_1130447,technology,technology,kampucheathmey,g_kt_1130447,singleton,no,train,train
-kt_1126522,technology,technology,kampucheathmey,g_kt_1126522,singleton,no,train,train
+kt_1126522,technology,technology,kampucheathmey,g_kt_1126522,singleton,no,test,train
 kt_1118477,technology,technology,kampucheathmey,g_kt_1118477,singleton,no,val,val
 kt_1117790,technology,technology,kampucheathmey,g_kt_1117790,singleton,no,val,val
 kt_1115993,technology,technology,kampucheathmey,g_kt_1115993,singleton,no,test,train
@@ -2244,7 +2244,7 @@ kt_1033965,technology,technology,kampucheathmey,g_kt_1033965,singleton,no,train,
 kt_1033773,technology,technology,kampucheathmey,g_kt_1033773,singleton,no,train,train
 kt_1033755,technology,technology,kampucheathmey,g_kt_1033755,singleton,no,train,train
 kt_1033735,technology,technology,kampucheathmey,g_kt_1033735,singleton,no,test,train
-kt_1005775,technology,technology,kampucheathmey,g_kt_1005775,singleton,no,test,val
+kt_1005775,technology,technology,kampucheathmey,g_kt_1005775,singleton,no,val,val
 kt_1005476,technology,technology,kampucheathmey,g_kt_1005476,singleton,no,train,train
 kt_971656,technology,technology,kampucheathmey,g_kt_971656,singleton,no,train,train
 kt_971064,technology,technology,kampucheathmey,g_kt_971064,singleton,no,train,train
@@ -2297,7 +2297,7 @@ kt_816306,technology,technology,kampucheathmey,g_kt_816306,singleton,no,val,val
 kt_814630,technology,technology,kampucheathmey,g_kt_814630,singleton,no,train,train
 kt_813050,technology,technology,kampucheathmey,g_kt_813050,singleton,no,train,train
 kt_812890,technology,technology,kampucheathmey,g_kt_812890,singleton,no,train,train
-kt_812418,technology,technology,kampucheathmey,g_kt_812418,singleton,no,val,val
+kt_812418,,technology,kampucheathmey,g_kt_812418,singleton,no,unscored,unscored
 kt_810616,technology,technology,kampucheathmey,g_kt_810616,singleton,no,train,train
 kt_809626,technology,technology,kampucheathmey,g_kt_809626,singleton,no,test,train
 kt_804012,technology,technology,kampucheathmey,g_kt_804012,singleton,no,train,train
@@ -2314,7 +2314,7 @@ kt_779413,technology,technology,kampucheathmey,g_kt_779413,singleton,no,test,tra
 kt_777540,technology,technology,kampucheathmey,g_kt_777540,singleton,no,train,train
 kt_776580,technology,technology,kampucheathmey,g_kt_776580,singleton,no,val,val
 kt_773146,technology,technology,kampucheathmey,g_kt_773146,singleton,no,train,train
-kt_767702,technology,technology,kampucheathmey,g_kt_767702,singleton,no,test,train
+kt_767702,technology,technology,kampucheathmey,g_kt_767702,singleton,no,test,val
 kt_764619,technology,technology,kampucheathmey,g_kt_764619,singleton,no,train,train
 kt_748544,technology,technology,kampucheathmey,g_kt_748544,singleton,no,val,val
 kt_746221,technology,technology,kampucheathmey,g_kt_746221,singleton,no,train,train
@@ -2583,7 +2583,7 @@ ks_2058825,economy,economy,kohsantepheap,g_ks_2058825,singleton,no,train,train
 ks_2029887,economy,economy,kohsantepheap,g_ks_2029887,singleton,no,train,train
 ks_2024797,economy,economy,kohsantepheap,g_ks_2024797,singleton,no,train,train
 ks_2019939,economy,economy,kohsantepheap,g_ks_2019939,singleton,no,train,train
-ks_2015362,economy,economy,kohsantepheap,g_ks_2015362,singleton,no,test,train
+ks_2015362,life,economy,kohsantepheap,g_ks_2015362,singleton,no,test,train
 ks_1990382,economy,economy,kohsantepheap,g_ks_1990382,singleton,no,train,train
 ks_1986899,economy,economy,kohsantepheap,g_ks_1986899,singleton,no,val,val
 ks_1984453,economy,economy,kohsantepheap,g_ks_1984453,singleton,no,train,train
@@ -2622,7 +2622,7 @@ ks_1901033,economy,economy,kohsantepheap,g_ks_1901033,singleton,no,train,train
 ks_1900202,economy,economy,kohsantepheap,g_ks_1900202,singleton,no,train,train
 ks_1899885,economy,economy,kohsantepheap,g_ks_1899885,singleton,no,test,val
 ks_1899594,economy,economy,kohsantepheap,g_ks_1899594,singleton,no,train,train
-ks_1898013,economy,economy,kohsantepheap,g_ks_1898013,singleton,no,train,train
+ks_1898013,economy,economy,kohsantepheap,g_ks_1898013,singleton,no,test,train
 ks_1896042,economy,economy,kohsantepheap,g_ks_1896042,singleton,no,test,train
 ks_1894536,economy,economy,kohsantepheap,g_ks_1894536,singleton,no,train,train
 ks_1894218,economy,economy,kohsantepheap,g_ks_1894218,singleton,no,train,train
@@ -2674,7 +2674,7 @@ ks_1854304,economy,economy,kohsantepheap,g_ks_1854304,singleton,no,train,train
 ks_1854292,economy,economy,kohsantepheap,g_ks_1854292,singleton,no,test,train
 ks_1851980,economy,economy,kohsantepheap,g_ks_1851980,singleton,no,train,train
 ks_1847271,economy,economy,kohsantepheap,g_ks_1847271,singleton,no,train,train
-ks_1847090,economy,economy,kohsantepheap,g_ks_1847090,singleton,no,train,train
+ks_1847090,economy,economy,kohsantepheap,g_ks_1847090,singleton,no,test,train
 ks_1846657,economy,economy,kohsantepheap,g_ks_1846657,singleton,no,train,train
 ks_1846652,economy,economy,kohsantepheap,g_ks_1846652,singleton,no,test,train
 ks_1845537,economy,economy,kohsantepheap,g_ks_1845537,singleton,no,train,train
@@ -2687,7 +2687,7 @@ ks_1840450,economy,economy,kohsantepheap,g_ks_1840450,singleton,no,train,train
 ks_1840388,economy,economy,kohsantepheap,g_ks_1840388,singleton,no,train,train
 ks_1839785,economy,economy,kohsantepheap,g_ks_1839785,singleton,no,val,val
 ks_1839686,economy,economy,kohsantepheap,g_ks_1839686,singleton,no,train,train
-ks_1838150,economy,economy,kohsantepheap,g_ks_1838150,singleton,no,test,train
+ks_1838150,,economy,kohsantepheap,g_ks_1838150,singleton,no,unscored,unscored
 ks_1836352,economy,economy,kohsantepheap,g_ks_1836352,approved,no,train,train
 ks_1836143,economy,economy,kohsantepheap,g_ks_1836143,singleton,no,train,train
 ks_1833164,economy,economy,kohsantepheap,g_ks_1833164,singleton,no,train,train
@@ -2944,7 +2944,7 @@ ks_2272061,technology,technology,kohsantepheap,g_ks_2272061,singleton,no,train,t
 ks_2271388,technology,technology,kohsantepheap,g_ks_2271388,singleton,no,train,train
 ks_2271055,technology,technology,kohsantepheap,g_ks_2271055,singleton,no,train,train
 ks_2268232,technology,technology,kohsantepheap,g_ks_2268232,singleton,no,test,train
-ks_2267522,technology,technology,kohsantepheap,g_ks_2267522,singleton,no,train,train
+ks_2267522,technology,technology,kohsantepheap,g_ks_2267522,singleton,no,test,train
 ks_2267130,technology,technology,kohsantepheap,g_ks_2267130,singleton,no,test,train
 ks_2266659,technology,technology,kohsantepheap,g_ks_2266659,singleton,no,train,train
 ks_2264467,technology,technology,kohsantepheap,g_ks_2264467,singleton,no,train,train
@@ -3037,7 +3037,7 @@ ks_1849157,technology,technology,kohsantepheap,g_ks_1849157,singleton,no,train,t
 ks_1842609,technology,technology,kohsantepheap,g_ks_1842609,singleton,no,val,val
 ks_1836308,technology,technology,kohsantepheap,g_ks_1836308,singleton,no,train,train
 ks_1835788,technology,technology,kohsantepheap,g_ks_1835788,singleton,no,train,train
-ks_1834530,technology,technology,kohsantepheap,g_ks_1834530,singleton,no,train,train
+ks_1834530,economy,technology,kohsantepheap,g_ks_1834530,singleton,no,train,train
 ks_1832779,technology,technology,kohsantepheap,g_ks_1832779,singleton,no,train,train
 ks_1831808,technology,technology,kohsantepheap,g_ks_1831808,singleton,no,test,train
 ks_1831186,technology,technology,kohsantepheap,g_ks_1831186,singleton,no,train,train
@@ -3053,7 +3053,7 @@ ks_1811093,technology,technology,kohsantepheap,g_ks_1811093,singleton,no,test,tr
 ks_1810792,technology,technology,kohsantepheap,g_ks_1810792,singleton,no,test,train
 ks_1810484,technology,technology,kohsantepheap,g_ks_1810484,singleton,no,train,train
 ks_1809346,technology,technology,kohsantepheap,g_ks_1809346,singleton,no,train,train
-ks_1807906,technology,technology,kohsantepheap,g_ks_1807906,singleton,no,test,val
+ks_1807906,,technology,kohsantepheap,g_ks_1807906,singleton,no,unscored,unscored
 ks_1805566,technology,technology,kohsantepheap,g_ks_1805566,singleton,no,test,train
 ks_1804766,technology,technology,kohsantepheap,g_ks_1804766,singleton,no,train,train
 ks_1803861,technology,technology,kohsantepheap,g_ks_1803861,singleton,no,train,train
@@ -3303,7 +3303,7 @@ ks_2258788,life,life,kohsantepheap,g_ks_2258788,singleton,no,val,val
 ks_2258440,life,life,kohsantepheap,g_ks_2258440,singleton,no,train,train
 ks_2258412,life,life,kohsantepheap,g_ks_2258412,singleton,no,test,train
 ks_2258409,life,life,kohsantepheap,g_ks_2258409,singleton,no,test,train
-ks_2258181,life,life,kohsantepheap,g_ks_2258181,singleton,no,test,train
+ks_2258181,life,life,kohsantepheap,g_ks_2258181,singleton,no,train,train
 ks_2258039,life,life,kohsantepheap,g_ks_2258039,singleton,no,train,train
 ks_2257327,life,life,kohsantepheap,g_ks_2257327,singleton,no,val,val
 ks_2257290,life,life,kohsantepheap,g_ks_2257290,singleton,no,train,train

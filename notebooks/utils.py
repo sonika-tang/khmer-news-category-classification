@@ -79,6 +79,8 @@ def load_data(version: str = "clean", split_column: str = "split", include_test:
     split_column: "split" (random, group-aware) or "split_heldout" (train/val on other sources,
                   test = held-out source only)
 
+    Rows marked "unscored" in the split column are never returned.
+
     Cross-validation on train must be grouped: use StratifiedGroupKFold with groups=train.group_id.
     """
     if version not in ("raw", "clean") or split_column not in ("split", "split_heldout"):
@@ -89,6 +91,9 @@ def load_data(version: str = "clean", split_column: str = "split", include_test:
     excluded |= {r["doc_id"] for r in read_csv(path("d5_review")) if r["final_action"] == "exclude"}
     df = join_splits(data, splits, version, excluded)
     names = ("train", "val", "test") if include_test else ("train", "val")
+    # Articles with an uncertain label have no label and the split "unscored": they must never be returned.
+    if unknown := sorted(set(df.label[df[split_column] != "unscored"]) - set(load_config()["classes"])):
+        raise ValueError(f"Articles in {split_column} without a valid class: {unknown}")
     return tuple(df[df[split_column] == name].reset_index(drop=True) for name in names)
 
 

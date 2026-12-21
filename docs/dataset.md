@@ -86,16 +86,18 @@ The other files are described under "Cleaned dataset" below.
 ## Cleaned dataset (issue #4)
 
 `data/dataset_clean.jsonl` has **3,311 articles**. `dataset_raw.jsonl` and `data/ir_snapshot/` are unchanged.
-Run `notebooks/02_prepare_clean.ipynb` to build and validate it; `python -m pytest tests` checks it again.
+Run `notebooks/02_prepare_clean.ipynb` to build it, validate it and compare it with the freeze manifest. 3,295
+articles have a class; 16 have an uncertain label and are never trained on or scored.
 
 | Class | cen | dapnews | kampucheathmey | kohsantepheap | Total |
 |---|---:|---:|---:|---:|---:|
-| politics | 161 | 149 | 150 | 150 | 610 |
-| economy | 148 | 131 | 150 | 150 | 579 |
-| entertainment | 135 | 130 | 150 | 82 | 497 |
-| sport | 23 | 200 | 200 | 200 | 623 |
-| technology | 35 | 143 | 150 | 150 | 478 |
-| life | 149 | 150 | 75 | 150 | 524 |
+| politics | 159 | 149 | 150 | 150 | 608 |
+| economy | 148 | 131 | 149 | 149 | 577 |
+| entertainment | 132 | 129 | 150 | 82 | 493 |
+| sport | 24 | 200 | 199 | 200 | 623 |
+| technology | 34 | 139 | 149 | 148 | 470 |
+| life | 149 | 149 | 75 | 151 | 524 |
+| *uncertain, unscored* | 5 | 6 | 3 | 2 | 16 |
 | **Total** | 651 | 903 | 875 | 882 | **3,311** |
 
 ### Files
@@ -104,14 +106,15 @@ Run `notebooks/02_prepare_clean.ipynb` to build and validate it; `python -m pyte
 |---|---|
 | `dataset_clean.jsonl` | `doc_id, source_site, label, original_label, title, text, tokens, url, published_date, group_id`. `title` and `text` are cleaned, `tokens` is the khmer-nltk segmentation of `text` |
 | `splits.csv` | `doc_id, label, original_label, source_site, group_id, group_status, label_conflict, split, split_heldout`. This is the canonical source of IDs, labels and splits for raw and clean text |
-| `review/*.csv` | The four decision files, described below |
+| `review/*.csv` | The five decision files, described below |
+| `freeze_manifest.json` | Checksums, counts, settings and validation results of the frozen dataset |
 
 Load data with `utils.load_data("raw"|"clean", "split"|"split_heldout")`. Both versions give the same
-articles, labels and splits. `dataset_raw.jsonl` keeps the original site labels, so do not read labels from it.
+articles, labels and splits, and never return an `unscored` article. `dataset_raw.jsonl` keeps the original site labels, so do not read labels from it.
 
 ### Review files
 
-The project owner chose a simplified format for `data/review/` (2026-12-21). The four files are the
+The project owner chose a simplified format for `data/review/` (2026-12-21). The files are the
 authoritative record of the current **decisions**. They intentionally do not hold reasons, reviewer names or
 notes, AI suggestions or approval history.
 
@@ -125,20 +128,23 @@ notes, AI suggestions or approval history.
 | | `final_action` | `keep` or `exclude` |
 | | `final_label` | one of the six classes if kept, empty if excluded |
 | **`duplicate_review.csv`**: candidate duplicate pairs (75 rows) | `doc_id_a`, `doc_id_b` | raw article IDs, each pair once |
-| | `verdict` | `duplicate`, `not_duplicate`, or empty (pending) |
-| **`label_decisions.csv`**: decisions made after the duplicate review (4 rows) | `doc_id` | kept article ID, once |
+| | `verdict` | `duplicate`, `not_duplicate`, or empty (pending; none is) |
+| **`label_decisions.csv`**: decisions made after the duplicate review (8 rows) | `doc_id` | kept article ID, once |
 | | `original_label` | label in the raw dataset |
 | | `final_label` | one of the six classes |
+| **`uncertain_labels.csv`**: no reliable label (22 rows) | `doc_id` | raw article ID, once |
+| | `original_label` | label in the raw dataset |
 
 **How notebook 02 uses them,** in order:
 
 1. `EXCLUDE` rows of D1 and `exclude` rows of D5 are removed from the cleaned dataset.
 2. For `keep` rows of D5, `final_label` becomes the article's label.
 3. `label_decisions.csv` is applied last and overrides the label.
-4. In `duplicate_review.csv`, `duplicate` and pending pairs put two articles in one group; `not_duplicate`
+4. Articles in `uncertain_labels.csv` that are not excluded get an empty `label` and the split `unscored`.
+5. In `duplicate_review.csv`, `duplicate` and pending pairs put two articles in one group; `not_duplicate`
    does not link them. Scores and candidate sources are recomputed by the notebook, not stored.
 
-The tests check the exact columns, unique IDs and allowed values.
+The notebook checks IDs, original labels and allowed values, and stops on an error.
 
 ### Meaning of the classes (D6)
 
@@ -188,7 +194,32 @@ approved one category for each pair. Recorded in `review/label_decisions.csv`, a
 - **Metfone STARS Season 3 launch**, a national dance competition: the main subject is performers, dance,
   judges, mentors and artistic opportunities; sponsorship and company information do not make it economy.
 
-With the 39 D5 changes, **41 labels** differ from the site label. No article was removed or merged.
+No article was removed or merged.
+
+### Review of 115 sampled labels (final decisions, 2026-12-21)
+
+Three reviewers read 115 sampled articles. A class name typed instead of "Wrong" counts as "Wrong".
+
+| Majority | Articles | Decision |
+|---|---:|---|
+| Correct | 89 | label kept |
+| Wrong | 18 | 4 corrected, 14 uncertain |
+| Ambiguous | 4 | uncertain |
+| No majority | 4 | uncertain |
+
+**Corrected** (in `label_decisions.csv`): `dap_505429` technology to economy, `ks_1834530` technology to economy,
+`ks_2015362` economy to life, `cen_885070` entertainment to sport. With the 39 D5 changes and the 2 above, **45
+labels** differ from the site label.
+
+**Uncertain** (in `uncertain_labels.csv`): the reviewers doubted these 22 labels without agreeing on another class.
+
+- Already excluded by D5 (6): `ks_2303795`, `cen_879951`, `cen_782893`, `cen_616181`, `ks_2308918`, `cen_783750`.
+- `unscored` (16): `dap_311484`, `ks_1838150`, `cen_814612`, `dap_68937`, `cen_802484`, `dap_430568`, `ks_1807906`,
+  `cen_927958`, `dap_544878`, `cen_928959`, `kt_812418`, `kt_1205743`, `kt_1192135`, `dap_195159`, `cen_930694`,
+  `dap_339985`.
+
+The 16 stay in both files with an empty `label`, their `original_label`, and `unscored` in both split columns.
+`unscored` is not a class, and `load_data` stops if an article without a valid class is ever in a split.
 
 ### Text cleaning (D3, D4)
 
@@ -249,28 +280,38 @@ each pair:
 substantially shared text) or `not_duplicate` (separate reports of one event, same topic only, or a shared
 template with different facts); leave it empty while pending. Then re-run notebook 02. Saved verdicts are
 kept, and the notebook stops rather than dropping one. It also stops if the file is missing: restore it from
-Git or a backup, or copy `tests/expected_duplicate_reviews.csv`, which has the same columns.
+Git or a backup.
 
 **Grouping, not removal.** No article is deleted. Linked pairs form connected components with one
 `group_id` (`g_` + smallest ID). Pending and confirmed pairs are linked; `not_duplicate` pairs are not,
 although two articles can still share a group through other links. A group is `provisional` while any of its
 links is pending and `approved` when all are confirmed.
 
-**Review result (project owner):** all 61 pairs with both articles in the dataset are reviewed: 25 `duplicate`, 36 `not_duplicate`. They give **25 approved groups of 2 articles** (50 articles) and
-no provisional groups. The other 14 pairs are pending and involve excluded articles. Two verdicts were revised
-after the first approval, from `not_duplicate` to `duplicate`: `cen_925760` / `cen_926318` and
+**Review result (project owner):** all 75 pairs are decided: **30 `duplicate`, 45 `not_duplicate`**. The 61 pairs with
+both articles in the dataset give **25 approved groups of 2 articles** (50 articles). Two of those verdicts were
+revised after the first approval, from `not_duplicate` to `duplicate`: `cen_925760` / `cen_926318` and
 `cen_554044` / `cen_614671`.
+
+The last 14 pairs were decided on 2026-12-21: 5 `duplicate`, 9 `not_duplicate`. The 5 form three groups, and all their
+articles were already excluded by D5, so the dataset does not change:
+
+| Canonical article | Duplicates of it |
+|---|---|
+| `cen_764419` | `cen_764637` |
+| `ks_2295066` | `ks_2298398`, `ks_2305048` |
+| `ks_2300467` | `ks_2303373` |
+
+**Canonical article:** the smallest ID, the same rule that names every `group_id`. It is only a reference: it does not
+bring an excluded article back, and in the 25 groups above both articles are kept. `cen_798654` stays in the dataset
+because its pair is `not_duplicate`.
 
 Five kept pairs are essentially identical (normalized cosine at least 0.99 or the same letters). They are
 possible removals, listed in section 6.4 of notebook 02; none is removed.
 
-One pair still has different labels; it is `not_duplicate`, so the two are separate articles:
+No kept pair has two different labels. (`cen_928959` / `cen_931106`, a `not_duplicate` pair, did until
+`cen_928959` became uncertain.)
 
-| Pair | Labels | Cosine raw / normalized | Overlap |
-|---|---|---|---:|
-| `cen_928959`, `cen_931106` | entertainment, economy | 0.83 / 0.83 | 0.69 |
-
-### Splits (not frozen)
+### Splits (frozen)
 
 Target 70/10/20, seed 42, balanced over class and website, groups kept whole. Every ID gets a fixed number
 in [0, 1) from SHA-256 of the seed and the ID:
@@ -283,15 +324,34 @@ Changing one verdict now moves only a few articles instead of reshuffling hundre
 
 | Column | train | val | test | unscored |
 |---|---:|---:|---:|---:|
-| `split` | 2,318 | 329 | 664 | |
-| `split_heldout` | 2,100 | 303 | 903 | 5 |
+| `split` | 2,303 | 329 | 663 | 16 |
+| `split_heldout` | 2,091 | 302 | 897 | 21 |
 
-In `split_heldout`, test is every DAP News article (D11). A group with any DAP article is held out: its other
+The 16 articles with an uncertain label are `unscored` in both columns. The other 5 in `split_heldout` are grouped
+with a DAP News article.
+
+| Class | split: train | val | test | split_heldout: train | val | test |
+|---|---:|---:|---:|---:|---:|---:|
+| politics | 425 | 61 | 122 | 401 | 58 | 149 |
+| economy | 403 | 58 | 116 | 389 | 57 | 131 |
+| entertainment | 344 | 49 | 100 | 317 | 46 | 129 |
+| sport | 436 | 62 | 125 | 368 | 53 | 200 |
+| technology | 328 | 47 | 95 | 288 | 41 | 139 |
+| life | 367 | 52 | 105 | 328 | 47 | 149 |
+
+In `split_heldout`, test is every DAP News article with a reliable label (D11). A group with any DAP article is held out: its other
 members are `unscored` (not used in training or validation, not counted in DAP metrics). The rest is split
 into train and val (7:1) with the same method.
 
-The splits are frozen, and a SHA-256 manifest of the outputs added, only after every candidate pair is
-reviewed and the team approves the dataset.
+### Freeze (version 1.0, 2026-12-21)
+
+The project owner decided to freeze the dataset once every validation check had passed. `data/freeze_manifest.json`
+records the SHA-256 checksums of the raw data, cleaned dataset, splits and five review files, the counts per split and
+class, the settings from `config.json`, and the validation results. **No model has been trained on the frozen dataset.**
+
+**To reproduce it:** install `requirements.txt` and run `notebooks/02_prepare_clean.ipynb` from top to bottom. It
+rebuilds the files from `dataset_raw.jsonl` and the review files, and section 11 stops if a checksum, count or setting
+differs from the manifest. Later changes need a new version, a new manifest and a reason in `docs/progress_log.md`.
 
 ## Model experiment specifications (D8 to D10, D12)
 
@@ -309,23 +369,22 @@ Agreed specifications, not results. No model has been trained yet.
 
 ## Limitations and pending reviews
 
-- **Duplicates:** 14 pairs involving excluded articles are pending. No approved group has conflicting labels.
-- **Rejected pairs with high text overlap:** 17 `not_duplicate` pairs have one article in test and the other
+- **Duplicates:** every candidate pair is decided. No approved group has conflicting labels.
+- **Rejected pairs with high text overlap:** 16 `not_duplicate` pairs have one article in test and the other
   in train or validation in `split` (for example `dap_12403`/`dap_9069`, overlap 0.92); none in
   `split_heldout`. This follows the review decisions.
 - **Leakage that can remain:** rewrites and paraphrases with little shared text, and pairs just under
   the thresholds, are not detected. Separate reports of one event may be on different sides by design (D7).
 - **False positives:** shared templates and repeated official statements can score high; review them.
-- **Labels:** the 115-article reviewer comparison is not adjudicated and none of its corrections are
-  applied. In it, at least 17 articles were marked wrong by two or more reviewers (technology 9,
-  entertainment 5, economy 2, politics 1).
+- **Labels:** three reviewers read 115 labels and 18 were wrong by majority, so some of the labels nobody read are
+  probably wrong too. The 16 uncertain articles were found only inside this sample.
 - **Unresolved items:** `cen_575705` and `cen_822296` keep their current labels pending
   separate review. `cen_822296` also appears among the 207 as an unchanged KEEP.
 - **Unreviewed similar articles:** the heritage-culture rule matched 86 other articles that were not part
   of the D5 review.
-- **Class balance:** CEN technology has only 35 articles, and CEN sport only 23.
+- **Class balance:** CEN technology has only 34 articles, and CEN sport only 24.
 - **Website shortcut:** cleaning reduces site clues but does not remove them.
-- **Time and events (D7, section 7 of notebook 02):** 1,780 of the 3,311 articles are from 2026, and site
+- **Time and events (D7, section 7 of notebook 02):** 1,775 of the 3,295 articles with a class are from 2026, and site
   sections cover different periods (for example, CEN life only October 2022 to March 2023). By keyword,
   29% of sport articles mention the World Cup and 26% of politics articles mention an election. Random
   splits can overstate performance.
