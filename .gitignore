@@ -8,6 +8,9 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
+# EDA working file: label-reading sheet for the team (upload to Google Sheets, don't commit)
+data/label_reading_sample.csv
+
 # Trained models (too large for git; share via Drive if needed)
 models/*
 !models/.gitkeep
