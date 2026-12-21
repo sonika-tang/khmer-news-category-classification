@@ -15,6 +15,7 @@ effect of text cleaning and how well the models generalize to an unseen news sou
 
 ## Table of Contents
 
+- [Current status](#current-status)
 1. [Objectives](#objectives)
 2. [Dataset](#dataset)
 3. [Methodology](#methodology)
@@ -26,12 +27,23 @@ effect of text cleaning and how well the models generalize to an unseen news sou
 9. [Team](#team)
 10. [Acknowledgements](#acknowledgements)
 11. [References](#references)
+- [Data availability](#data-availability) · [Known limitations](#known-limitations)
 
 ---
 
+## Current status
+
+| Stage | State |
+|---|---|
+| Data collection and label mapping | Done |
+| Cleaning, duplicate review, label review, splits | Done, awaiting team approval. **The dataset is not frozen** |
+| Exploratory analysis (`01_eda_raw`, `03_eda_clean`) | Done |
+| Model training (`04` to `06`) | **Not started**: the notebooks are outlines |
+| Final evaluation (`07`) and demo | Not started; the demo needs a trained model |
+
 ## Objectives
 
-- Build a labeled Khmer news dataset covering six balanced categories.
+- Build a labeled Khmer news dataset covering six categories.
 - Implement and compare three models:
   - TF-IDF + Logistic Regression (baseline)
   - TF-IDF + Support Vector Machine
@@ -46,28 +58,76 @@ The articles were crawled from four Cambodian news websites in our Information W
 Analytics course project. This repository uses a frozen, checksummed snapshot of that crawl
 (`data/ir_snapshot/`).
 
-| Source | Articles used |
-|---|---:|
-| Kampuchea Thmey | 875 |
-| DAP News | 929 |
-| CEN | 750 |
-| Koh Santepheap | 950 |
-| **Total** | **3,504** |
+| Source | Labeled (raw) | After cleaning |
+|---|---:|---:|
+| Kampuchea Thmey | 875 | 875 |
+| DAP News | 929 | 903 |
+| CEN | 750 | 651 |
+| Koh Santepheap | 950 | 882 |
+| **Total** | **3,504** | **3,311** |
 
 | Class | politics | economy | entertainment | sport | technology | life |
 |---|---:|---:|---:|---:|---:|---:|
 | Articles | 600 | 600 | 579 | 600 | 600 | 525 |
 
 Labels come from each website's own section, mapped to a shared six-class scheme in
-[`config.json`](config.json). Counts are before cleaning and near-duplicate removal. For provenance,
+[`config.json`](config.json). The class counts above are before the exclusions. For provenance,
 the label mapping, crawl credit, ethics and known biases, see [docs/dataset.md](docs/dataset.md).
+
+After the approved exclusions, **3,311 articles** remain:
+
+| Class | politics | economy | entertainment | sport | technology | life |
+|---|---:|---:|---:|---:|---:|---:|
+| Articles | 610 | 579 | 497 | 623 | 478 | 524 |
+
+27 articles were excluded as unusable (26 English-only, 1 audio introduction) and 166 as out of scope
+(heritage-culture and horoscopes); 41 labels differ from the site label.
+
+### Data preparation workflow
+
+`notebooks/02_prepare_clean.ipynb` runs these steps and validates the result:
+
+1. Verify the snapshot checksums and map site sections to the six classes.
+2. Apply the approved exclusions (D1, D5) and label decisions.
+3. Clean and segment the text.
+4. Find near-duplicate candidates, apply the saved review verdicts and group the articles.
+5. Assign splits, write the outputs and validate them.
+
+Decisions are recorded in `data/review/`; the raw data is never edited.
+
+### Review files
+
+The project owner chose a simplified format: the files in `data/review/` record **decisions only**. They do
+not hold reasons, reviewer notes or approval history.
+
+| File | Purpose | Columns | Decision values |
+|---|---|---|---|
+| `d1_exclusions.csv` | 27 unusable articles | `doc_id, original_label, decision` | `decision`: `EXCLUDE` |
+| `d5_review.csv` | 207 scope and label decisions | `doc_id, original_label, final_action, final_label` | `final_action`: `keep` or `exclude`; `final_label`: a class, empty if excluded |
+| `duplicate_review.csv` | 75 candidate duplicate pairs | `doc_id_a, doc_id_b, verdict` | `verdict`: `duplicate`, `not_duplicate`, or empty (pending) |
+| `label_decisions.csv` | 4 later label decisions | `doc_id, original_label, final_label` | `final_label`: a class |
+
+"A class" is one of the six in `config.json`; `original_label` is the label in the raw dataset.
+
+### Duplicate review
+
+75 candidate pairs: **25 duplicate, 36 not duplicate, 14 pending** (each pending pair involves an excluded
+article). The verdicts are the project owner's. No article is deleted: both articles of a duplicate pair are
+kept and always share a split.
+
+### Label review
+
+- D5 reviewed 207 out-of-scope candidates: 166 excluded and 41 kept (39 of them relabelled). The
+  recommendations were AI-assisted and accepted by the project owner; this is **not** a team consensus.
+- Two duplicate pairs had conflicting labels. `cen_929226` changed from politics to sport and `dap_626506`
+  from economy to entertainment (`data/review/label_decisions.csv`).
 
 ## Methodology
 
 ```
-IR snapshot ─► label mapping ─► deduplication ─► cleaning & normalization ─► Khmer word segmentation
+IR snapshot ─► label mapping ─► review decisions ─► cleaning & normalization ─► Khmer word segmentation
                                                                                       │
-                     stratified 70 / 10 / 20 split (fixed seed)  ◄─────────────────────┘
+           grouped, stratified 70 / 10 / 20 split (fixed seed)  ◄─────────────────────┘
                                          │
         ┌───────────────────┬────────────┴──────────┬───────────────────────────┐
  Majority baseline   TF-IDF + LogReg        TF-IDF + SVM                 XLM-RoBERTa
@@ -75,11 +135,24 @@ IR snapshot ─► label mapping ─► deduplication ─► cleaning & normaliz
                validation (model selection)  ─►  test set (evaluated once)
 ```
 
-- **Preprocessing:** Unicode NFC normalization, zero-width character removal, boilerplate removal,
-  deduplication before splitting, and word segmentation with `khmer-nltk`.
+- **Preprocessing:** Unicode NFC, zero-width character removal, spelling, digit and spacing
+  normalization, boilerplate removal, and word segmentation with `khmer-nltk`.
+- **Near-duplicates:** character 5-gram TF-IDF similarity above 0.8, or shorter-article overlap above
+  0.75 (a heuristic); candidates are reviewed by hand and grouped articles never cross splits.
+- **Splits:** seed 42, target 70/10/20, balanced over class and website, groups kept whole. Each article's
+  position comes from a hash of the seed and its ID, so the splits are reproducible.
+- **DAP source-holdout experiment:** a second split (`split_heldout`) tests on every DAP News article and
+  trains on the other three sources. Articles grouped with a DAP article are left out (`unscored`).
+
+| Column | train | val | test | unscored |
+|---|---:|---:|---:|---:|
+| `split` | 2,318 | 329 | 664 | |
+| `split_heldout` | 2,100 | 303 | 903 | 5 |
+
+Planned modeling (not yet run):
 - **Features:** TF-IDF on word and character n-grams for the classical models. XLM-RoBERTa uses its
   own subword tokenizer.
-- **Model selection:** grid search with 5-fold stratified cross-validation on the training set only,
+- **Model selection:** grid search with 5-fold grouped, stratified cross-validation on the training set only,
   with class-balanced weights.
 - **Experiments:**
   - Raw vs. cleaned text with the best classical model.
@@ -96,19 +169,22 @@ IR snapshot ─► label mapping ─► deduplication ─► cleaning & normaliz
 ├── data/
 │   ├── ir_snapshot/            Frozen raw crawl + MANIFEST.json (source commit, checksums)
 │   ├── dataset_raw.jsonl       Labeled, deduplicated text as scraped        ┐
-│   ├── dataset_clean.jsonl     Cleaned and segmented text                   ├ generated by notebook 01
-│   └── splits.csv              Random and held-out-source split assignments ┘
+│   ├── dataset_clean.jsonl     Cleaned and segmented text                   ├ generated by notebook 02
+│   ├── splits.csv              Labels, groups and split assignments          ┘
+│   └── review/                 Exclusion, label and duplicate decision records
 ├── notebooks/
-│   ├── 01_prepare_data.ipynb   Label mapping, deduplication, cleaning, splits
-│   ├── 02_eda.ipynb            Exploratory data analysis
-│   ├── 03_tfidf_logreg.ipynb   TF-IDF + Logistic Regression, majority-class baseline
-│   ├── 04_tfidf_svm.ipynb      TF-IDF + SVM, raw vs. cleaned text
-│   ├── 05_xlmr.ipynb           XLM-RoBERTa fine-tuning (GPU)
-│   ├── 06_final_evaluation.ipynb  Test-set evaluation, comparison, error analysis
-│   └── utils.py                Shared preprocessing, data loading, metrics, experiment logging
+│   ├── 01_eda_raw.ipynb        Exploratory analysis of the raw data, decisions D1–D12
+│   ├── 02_prepare_clean.ipynb  Label mapping, cleaning, duplicate groups, splits, validation
+│   ├── 03_eda_clean.ipynb      Short analysis of the cleaned data and splits
+│   ├── 04_tfidf_logreg.ipynb   TF-IDF + Logistic Regression, majority-class baseline
+│   ├── 05_tfidf_svm.ipynb      TF-IDF + SVM, raw vs. cleaned text
+│   ├── 06_xlmr.ipynb           XLM-RoBERTa fine-tuning (GPU)
+│   ├── 07_final_evaluation.ipynb  Test-set evaluation, comparison, error analysis
+│   └── utils.py                Text cleaning, data loading, metrics, experiment logging
 ├── docs/
 │   ├── dataset.md              Data card: sources, labels, counts, ethics, biases
 │   └── progress_log.md         Dated record of work and decisions
+├── tests/                      pytest checks of the pipeline, with records of approved decisions
 ├── results/
 │   └── validation_log.csv      Every validation run: model, settings, metrics, cost
 ├── models/                     Trained models (not tracked by git)
@@ -120,7 +196,7 @@ IR snapshot ─► label mapping ─► deduplication ─► cleaning & normaliz
 
 ### Prerequisites
 
-- Python 3.11 or later
+- Python 3.14 (the version the pinned dependencies are tested with)
 - A GPU for XLM-RoBERTa fine-tuning (Google Colab is sufficient)
 
 ### Installation
@@ -143,25 +219,39 @@ jupyter lab
 
 | Step | Notebook | Output |
 |---|---|---|
-| 1 | `01_prepare_data` | `data/dataset_*.jsonl`, `data/splits.csv` |
-| 2 | `02_eda` | Findings recorded in `docs/progress_log.md` |
-| 3 | `03`–`05` model notebooks | Models in `models/`, metrics in `results/validation_log.csv` |
-| 4 | `06_final_evaluation` | Test metrics, confusion matrices and comparison in `results/` |
+| 1 | `01_eda_raw` | Findings recorded in `docs/progress_log.md`; decisions D1–D12 |
+| 2 | `02_prepare_clean` | `data/dataset_clean.jsonl`, `data/splits.csv`, `data/review/duplicate_review.csv` |
+| 3 | `03_eda_clean` | Tables only: reads the cleaned data and splits |
+| 4 | `04`–`06` model notebooks | Models in `models/`, metrics in `results/validation_log.csv` |
+| 5 | `07_final_evaluation` | Test metrics, confusion matrices and comparison in `results/` |
 
 Notebooks import `utils.py` from the same folder, so start Jupyter from the repository root or from
-`notebooks/`. To run `05_xlmr.ipynb` on Google Colab, use the setup cell at the top of the notebook.
+`notebooks/`. To run `06_xlmr.ipynb` on Google Colab, use the setup cell at the top of the notebook.
+
+To check the datasets and the preparation code:
+
+```bash
+python -m pytest tests      # a few minutes: it rebuilds the datasets
+```
+
+Notebook 02 can also be run without the Jupyter interface. It rewrites the generated files:
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_prepare_clean.ipynb
+```
 
 ## Reproducibility
 
-- **Frozen data:** `data/ir_snapshot/` is never modified. Its source commit and SHA-256 checksums are
-  recorded in `MANIFEST.json` and verified by notebook 01.
-- **Frozen splits:** the data and splits are generated once and committed. Every model trains and
-  evaluates on the same articles.
+- **Fixed snapshot:** `data/ir_snapshot/` is never modified. Its source commit and SHA-256 checksums are
+  recorded in `MANIFEST.json` and verified by notebook 02.
+- **Splits:** not frozen yet. After team approval they will be frozen with checksums, so every model trains
+  and evaluates on the same articles.
 - **Fixed seed:** a single random seed (`42`) is set in `config.json`.
 - **Pinned dependencies:** exact package versions are listed in `requirements.txt`.
-- **Shared preprocessing:** all text processing is defined once in `notebooks/utils.py` and used by
-  every model and by the demo.
-- **Test-set discipline:** only `06_final_evaluation.ipynb` loads the test split.
+- **Shared preprocessing:** text cleaning is defined once in `notebooks/utils.py` and used by every
+  model and by the demo.
+- **Test-set discipline:** only `07_final_evaluation.ipynb` evaluates on the test split (notebook 02 reads
+  it only to check IDs and labels, notebook 03 only to count articles and their length).
 - **Experiment log:** every validation run is appended to `results/validation_log.csv`.
 
 ## Results
@@ -185,6 +275,23 @@ streamlit run demo/app.py
 ```
 
 The demo requires a trained model in `models/`. Run the model notebooks first.
+
+## Data availability
+
+The repository contains full article text in `data/`. The articles remain the publishers' property, and
+CEN's notice forbids republishing without permission. The data is for non-commercial coursework only: do
+not redistribute it, and do not treat this repository as granting a license to the text.
+
+## Known limitations
+
+- The 115-article label sample is not adjudicated, so some site labels are probably wrong.
+- Rewrites, paraphrases and pairs just under the duplicate thresholds are not detected.
+- 17 pairs judged not duplicates still have high text overlap across test and train or validation.
+- Classes are unevenly spread over sources (CEN has only 23 sport and 35 technology articles).
+- Site style and publication period can act as shortcuts, so random splits may overstate performance. After
+  cleaning, a simple model still guesses the website of a politics article 79% of the time (chance: 25%).
+
+Details are in [docs/dataset.md](docs/dataset.md#limitations-and-pending-reviews).
 
 ## Team
 

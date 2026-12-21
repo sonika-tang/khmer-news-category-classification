@@ -32,7 +32,7 @@ which Khmer writers often use as invisible spaces between words. We remove them 
 segment the words again.
 
 ## EDA prepared (#2), decisions pending the session
-`notebooks/02_eda.ipynb` covers sections A–F, and ends with a proposed decision sheet (D1–D12) that the team
+`notebooks/01_eda_raw.ipynb` covers sections A–F, and ends with a proposed decision sheet (D1–D12) that the team
 confirms at the EDA session. Main findings:
 - **26 English articles**, all from DAP News.
 - **The website is easy to recognise:** within one class, a simple model guesses the site 80–87% of the time
@@ -49,3 +49,117 @@ confirms at the EDA session. Main findings:
 - **XLM-R:** the median article needs 536 tokens (512 is the maximum).
 
 If all proposed removals are applied, 233 articles (6.6%) go and 3,271 remain.
+
+## 2026-12-21: cleaning, grouping and splits (#4)
+Built the pipeline in `notebooks/02_prepare_clean.ipynb`, with `clean_text` and `load_data` in `utils.py`
+(the demo and model notebooks import them). The tests in `tests/` run the notebook's function cells.
+Details and counts are in `docs/dataset.md`.
+- **3,311 articles** remain: 27 D1 and 166 D5 exclusions, 39 label changes. This replaces the proposed
+  "233 removals, 3,271 remain" above.
+- The D5 per-article recommendations are an AI-assisted review accepted by the project owner. The 16 FLAG
+  labels were approved by the owner, not by the whole team.
+- Duplicate candidates are taken from raw and normalized text. This gives seven pairs
+  beyond the EDA's 39 (above 0.8 after normalization, or noted in D5). All 46 are **pending**; they are grouped until reviewed.
+- Added `.gitattributes` (`data/** -text`): Git on Windows was converting the data to CRLF, which broke
+  the snapshot checksums. The committed bytes did not change.
+- Still open: duplicate verdicts, the 115-article label sample, `cen_929226` / `cen_575705` / `cen_822296`,
+  and team approval of the splits before they are frozen.
+
+## 2026-12-21: D2 amendment, new splitting method and integrity tests
+An audit found the same SEA Games story on both sides of both splits: cosine similarity (0.775) was under
+the 0.8 threshold. Approved and implemented:
+- **Shorter-article overlap** above 0.75 as a fourth candidate source (details in `docs/dataset.md`).
+  Candidates went from 46 to **75**, all pending; 45 provisional groups with 101 articles.
+- **Fixed-number splits** (SHA-256 of seed and ID). The old method put every group in train. All split
+  assignments changed once; no model had been trained.
+- **Integrity tests** that rebuild the outputs and compare, check the 39 label changes against a fixed
+  record, and rescan for similar articles across splits. The earlier 92 tests did not notice altered splits,
+  labels, titles or tokens.
+- The review file can now be saved from Excel (byte-order mark accepted) and has a `reviewer` column.
+- No article was removed. Splits are not frozen.
+
+## 2026-12-21: manual duplicate review applied
+The owner reviewed all 61 candidate pairs that have both articles in the dataset: **23 duplicate, 38 not
+duplicate**. Rebuilt with notebook 02: 23 approved groups of 2, no provisional groups. Split sizes are
+unchanged; 60 articles changed `split` and 24 `split_heldout`. No labels or articles changed. Splits are not
+frozen.
+
+## 2026-12-21: one review decision revised
+The owner re-reviewed `cen_925760` / `cen_926318` (overlap 0.99), first marked `not_duplicate`, and marked it
+**duplicate**: now 24 duplicate,
+37 not duplicate, 24 approved groups. Two articles changed `split` (`cen_926318` test to train, `cen_930811`
+train to test to keep the quota); `split_heldout`, labels and articles are unchanged.
+
+## 2026-12-21: two label conflicts resolved
+After reading the full articles, the owner approved: both National Games opening articles are `sport`
+(`cen_929226` politics to sport) and both Metfone STARS Season 3 articles are `entertainment` (`dap_626506`
+economy to entertainment). Recorded in `data/review/label_decisions.csv`; reasons in `docs/dataset.md`.
+3,311 articles, 41 label changes, 24 approved duplicate groups with no label conflict. `split` is now 2,318 /
+329 / 664: `cen_928912` and `dap_277398` moved from test to train because class quotas changed. DAP split
+assignments are unchanged. Still open: 14 pending pairs (excluded articles), `cen_575705`, `cen_822296`, the
+115-article sample, team agreement on FLAG labels and on freezing the splits.
+
+## 2026-12-21: repository cleanup
+- Removed `data/review/backup/`. The current review file has every approved verdict; the backups held one
+  earlier verdict (recorded above) and the unreviewed candidate list, which notebook 02 can regenerate.
+- The approved verdicts are now checked against `tests/expected_duplicate_reviews.csv`. Removed four
+  test functions that repeated stricter tests.
+- No data, labels, verdicts or splits changed. Splits are not frozen.
+
+## 2026-12-21: simplified review files
+- The project owner chose a simplified format for the four files in `data/review/`: they record decisions
+  only. Reasons, reviewer names and notes, AI suggestions, approval status and history are no longer stored
+  there. Columns are listed in `docs/dataset.md`. This replaces earlier entries that mention those columns.
+- Notebook 02 and the tests were updated to read and write this format. No decision, label, dataset file or
+  split changed. `cen_554044` / `cen_614671` is still `not_duplicate`; changing it is pending.
+
+## 2026-12-21: `clean_text` completed and validated (#3)
+**Rules** (D3, D4), in `notebooks/utils.py`; each has a comment with its site and EDA finding:
+- D4: Unicode NFC, zero-width characters, spaces (`normalize`), then `្ដ` to `្ត`, Khmer digits to 0-9, no space
+  before `។ ៖ ៕`.
+- D3: web links and handles, copyright notes, final bylines and credits, "click to read" and source lines,
+  confirmed openings ("ភ្នំពេញ៖", "សុខភាព៖").
+- New: the final "name CEN" signature (2 articles) and two exact Vietjet company-profile lines from the EDA B1
+  table (13 DAP News articles). Only these 15 cleaned articles changed.
+
+**Validation on all 3,504 raw articles** (notebook 02, section 4):
+
+| Site | Removed by D4 | Removed by D3 |
+|---|---:|---:|
+| cen | 0.23% | 1.04% |
+| dapnews | 0.72% | 1.00% |
+| kampucheathmey | 3.53% | 0.27% |
+| kohsantepheap | 12.59% (zero-width spaces) | 0.69% |
+
+- **Empty articles:** 0. The largest D3 removal is 27% of one short advert (`dap_323722`), all of it links.
+- **Give-aways from EDA section B:** 0 left as boilerplate. The same words inside sentences stay, because removing
+  them would delete news: for example the site names កម្ពុជាថ្មី (39 articles) and កោះសន្តិភាព (63).
+- **Shortcut test (B4),** 599 politics articles, same articles and 5 folds: 86.5% raw, 83.1% after
+  `normalize()`, **78.6%** after `clean_text()` (-7.9 points; chance is 25%). Cleaning weakens the site clues but
+  does not remove them: the sites also choose different stories and periods.
+- **Samples:** 10 before/after examples (3 CEN, 3 DAP News, 2 per other site) and the largest removals were read.
+  Names, dates, events and sentences are intact. A place dateline at the start is removed on purpose (D3).
+
+## 2026-12-21: dataset preparation completed (#4)
+- `cen_554044` / `cen_614671` is now **duplicate** (project owner): 25 duplicate, 36 not duplicate, 14 pending;
+  25 approved groups with 50 articles.
+- Split sizes are unchanged. `cen_614671` moved to train in both columns to join its group; `cen_564764` (train to
+  test) and `cen_562844` (`split_heldout`, train to val) moved to keep the quotas.
+- `dataset_clean.jsonl` has a new `group_id` column. Labels and the 3,311 articles are unchanged.
+- Notebook 02 now stops if `duplicate_review.csv` is missing, instead of recreating it with every pair pending.
+- The dataset is **not frozen**: that needs the project owner's approval.
+
+## 2026-12-21: notebooks renamed to follow the workflow
+The numbers now match the execution order. Earlier entries in this log use the new names and numbers.
+
+| Old name | New name |
+|---|---|
+| `02_eda` | `01_eda_raw` |
+| `01_prepare_data` | `02_prepare_clean` |
+| (new) | `03_eda_clean` |
+| `03_tfidf_logreg` | `04_tfidf_logreg` |
+| `04_tfidf_svm` | `05_tfidf_svm` |
+| `05_xlmr` | `06_xlmr` |
+| `06_final_evaluation` | `07_final_evaluation` |
+
+`03_eda_clean` repeats only the raw-EDA steps whose answer changes with cleaning. No data or decision changed.
