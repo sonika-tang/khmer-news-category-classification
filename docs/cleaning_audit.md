@@ -218,16 +218,7 @@ Also kept on purpose:
 * U+FE0F after emoji;
 * the private-use bullet in `dap_445876`.
 
-### 7.3 Requiring manual review (5 articles, plus the D group)
-
-| `doc_id` | What is left | Why no rule |
-|---|---|---|
-| `dap_180781`, `dap_171645` | *"read more about the SOP via this link:"* in the **middle** of a line | R2 only acts at the end of a line, so a call to action followed by more news is never cut |
-| `dap_547242`, `dap_451205`, `dap_328180` | Pieces of links that contained spaces (`( 03 mOpEvY)`, `om/vivoCambodia`, `សូមចូលទៅកាន់ .។`) | Errors in the scraped source; a rule for them would be guesswork |
-| `dap_352410`, `dap_367004`, `dap_337858` | Contact block in the middle of the article; e-mail in an advert or event announcement | R3 only removes **trailing** blocks with a known heading |
-| Vietjet profiles (16), "About X" sections (11), photo captions (28) | Company descriptions and captions written like news | A rule would need a sentence list per company; better decided as a scope question (D5) |
-
-### 7.4 Limitations that still exist (2 articles)
+### 7.3 Limitations that still exist (2 articles)
 
 | `doc_id` | Problem |
 |---|---|
