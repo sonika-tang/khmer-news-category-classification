@@ -181,3 +181,25 @@ All decisions are the project owner's.
   The website shortcut check (section 4.4) was not repeated: its input, the raw politics articles, did not change.
 - No model has been trained. The tests are kept locally and are not part of the repository.
 - Still open, not blocking: `cen_575705` and `cen_822296` keep their labels pending a separate review.
+
+## 2026-12-22: cleaning rules R1–R4 and dataset version 1.1
+The cleaning audit (`docs/cleaning_audit.md`) found leftovers that the version 1.0 check could not show: text left
+around removed links, trailing press-contact blocks, three credit forms without a rule, and a left-to-right mark. The
+project owner approved four narrow rules, each with a safeguard. They are in `clean_text` (`notebooks/utils.py`):
+- **R1:** remove text-direction marks (U+200E and the other bidirectional controls). Other format characters are kept.
+- **R2:** remove empty brackets, empty labels and a dangling call to action, only on a line that lost a link or handle.
+- **R3:** remove a trailing press-contact block: a known heading in the last 12 lines and an e-mail address after it.
+- **R4:** remove `ដកស្រង់៖` after `៕` at the end, a `និពន្ធដោយ៖` line and an `អត្ថបទពាក់ព័ន្ធ៖` line.
+
+Result, rebuilt with notebook 02 and frozen as **version 1.1**:
+- The text and tokens of 41 articles changed (DAP News 22, CEN 8, Kampuchea Thmey 8, Koh Santepheap 3), and the title
+  of 2. In total, 2,289 characters and 374 tokens were removed.
+- `dataset_clean.jsonl` was overwritten. `dataset_raw.jsonl`, `splits.csv` and the five review files are byte-identical.
+  The counts 3,311 / 3,295 / 16 unscored / 193 excluded are unchanged, as are the 75 duplicate pairs (30 / 45 / 0) and
+  the 25 groups.
+- Of the 50 articles with a finding in version 1.0, 37 are fixed. 13 (0.4%) keep one: 6 on purpose, 5 for manual review
+  and 2 limitations (`kt_1099749`, `kt_912127`, where the link was the news).
+- A build in a separate copy gave byte-identical files. Cleaning is idempotent. The local tests have new removal and
+  preservation tests for every rule (not part of the repository).
+- Notebook 03 explanations are now static Markdown, and the notebook no longer saves charts to `results/`.
+- No model has been trained.

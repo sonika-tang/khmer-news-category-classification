@@ -36,7 +36,7 @@ effect of text cleaning and how well the models generalize to an unseen news sou
 | Stage | State |
 |---|---|
 | Data collection and label mapping | Done |
-| Cleaning, duplicate review, label review, splits | Done. **Dataset version 1.0 is frozen** (2026-12-21, by decision of the project owner) |
+| Cleaning, duplicate review, label review, splits | Done. **Dataset version 1.1 is frozen** (2026-12-22, by decision of the project owner; it replaced version 1.0 after the cleaning audit) |
 | Exploratory analysis (`01_eda_raw`, `03_eda_clean`) | Done |
 | Model training (`04` to `06`) | **Not started**: the notebooks are outlines and no model has been trained on the frozen dataset |
 | Final evaluation (`07`) and demo | Not started; the demo needs a trained model |

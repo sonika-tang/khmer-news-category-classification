@@ -226,23 +226,33 @@ The 16 stay in both files with an empty `label`, their `original_label`, and `un
 Implemented as `clean_text` in `notebooks/utils.py`, applied to title and text. It needs no source site, so the
 demo uses it on pasted text. Comments in the code give the site and EDA finding behind each rule.
 
-1. **Normalization:** Unicode NFC, remove zero-width characters, `្ដ` to `្ត`, Khmer digits to 0-9,
+1. **Normalization:** Unicode NFC, remove zero-width characters and text-direction marks (U+200E ..., since v1.1),
+   `្ដ` to `្ត`, Khmer digits to 0-9,
    collapse spaces, drop empty lines, remove spaces before `។ ៖ ៕`. Other punctuation and all numbers stay.
 2. **Boilerplate:** URLs, social handles, "read more / click here" lines, copyright notices, final
    bylines and source credits, and an explicit list of repeated openings (place datelines such as
    "ភ្នំពេញ៖", class prefixes such as "សុខភាព៖" and "បច្ចេកវិទ្យា៖", CEN life series names, news flags).
    Two exact lines of the Vietjet company profile (EDA B1) are removed as well.
+3. **Since version 1.1** (rules R1–R4 of `docs/cleaning_audit.md`), each only in a fixed context:
+   - empty brackets, empty `Facebook:` labels and a call to action left at the end of a line, but only on a line from
+     which a link or handle was removed;
+   - a press-contact block at the end of a press release: a known heading in the last 12 lines and an e-mail address
+     after it;
+   - `ដកស្រង់៖` after `៕` at the end, a `និពន្ធដោយ៖` line and an `អត្ថបទពាក់ព័ន្ធ៖` line.
 
 Cleaning is deliberately conservative: a few bare signatures without a credit word, reworded versions of the
 Vietjet profile, the "បទវិភាគ" label and the horoscope template (excluded by D5) are left in. A site's name
-inside a sentence ("told Kampuchea Thmey that ...") is news text and stays.
+inside a sentence ("told Kampuchea Thmey that ...") is news text and stays. E-mail addresses are only removed inside
+a trailing press-contact block, so official notices keep them. 13 articles (0.4%) still contain a known leftover:
+link fragments, a call to action in the middle of a line, and two articles whose link was the news (`kt_1099749`,
+`kt_912127`). See `docs/cleaning_audit.md`, section 7.
 
 | Site | Characters removed by D4 | by D3 |
 |---|---:|---:|
-| cen | 0.23% | 1.04% |
-| dapnews | 0.72% | 1.00% |
-| kampucheathmey | 3.53% | 0.27% |
-| kohsantepheap | 12.59% | 0.69% |
+| cen | 0.23% | 1.10% |
+| dapnews | 0.72% | 1.05% |
+| kampucheathmey | 3.53% | 0.28% |
+| kohsantepheap | 12.59% | 0.70% |
 
 No article becomes empty. **Shortcut test** (EDA B4: guess the website of a politics article, chance 25%):
 86.5% on raw text, 83.1% after `normalize()`, **78.6%** after `clean_text()`. Site clues are reduced, not
@@ -343,11 +353,15 @@ In `split_heldout`, test is every DAP News article with a reliable label (D11). 
 members are `unscored` (not used in training or validation, not counted in DAP metrics). The rest is split
 into train and val (7:1) with the same method.
 
-### Freeze (version 1.0, 2026-12-21)
+### Freeze (version 1.1, 2026-12-22)
 
 The project owner decided to freeze the dataset once every validation check had passed. `data/freeze_manifest.json`
 records the SHA-256 checksums of the raw data, cleaned dataset, splits and five review files, the counts per split and
 class, the settings from `config.json`, and the validation results. **No model has been trained on the frozen dataset.**
+
+**Version 1.1** replaced version 1.0 (2026-12-21) after the cleaning audit. Only `clean_text` changed (rules R1–R4): the
+text and tokens of 41 articles and the title of 2. Articles, labels, exclusions, review decisions, duplicate groups and
+`splits.csv` are unchanged. The manifest records the checksum of the version 1.0 file under `previous_version`.
 
 **To reproduce it:** install `requirements.txt` and run `notebooks/02_prepare_clean.ipynb` from top to bottom. It
 rebuilds the files from `dataset_raw.jsonl` and the review files, and section 11 stops if a checksum, count or setting
