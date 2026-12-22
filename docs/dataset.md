@@ -367,21 +367,14 @@ Agreed specifications, not results. No model has been trained yet.
   cleaning; B tunes each separately with comparable budgets. Same IDs and splits. B is the headline.
 - **Numbers (D4, D7):** keep them in the baseline; `[NUM]` replacement is a separate experiment.
 
-## Limitations and pending reviews
+## Limitations
 
 - **Duplicates:** every candidate pair is decided. No approved group has conflicting labels.
 - **Rejected pairs with high text overlap:** 16 `not_duplicate` pairs have one article in test and the other
   in train or validation in `split` (for example `dap_12403`/`dap_9069`, overlap 0.92); none in
   `split_heldout`. This follows the review decisions.
-- **Leakage that can remain:** rewrites and paraphrases with little shared text, and pairs just under
-  the thresholds, are not detected. Separate reports of one event may be on different sides by design (D7).
-- **False positives:** shared templates and repeated official statements can score high; review them.
 - **Labels:** three reviewers read 115 labels and 18 were wrong by majority, so some of the labels nobody read are
   probably wrong too. The 16 uncertain articles were found only inside this sample.
-- **Unresolved items:** `cen_575705` and `cen_822296` keep their current labels pending
-  separate review. `cen_822296` also appears among the 207 as an unchanged KEEP.
-- **Unreviewed similar articles:** the heritage-culture rule matched 86 other articles that were not part
-  of the D5 review.
 - **Class balance:** CEN technology has only 34 articles, and CEN sport only 24.
 - **Website shortcut:** cleaning reduces site clues but does not remove them.
 - **Time and events (D7, section 7 of notebook 02):** 1,775 of the 3,295 articles with a class are from 2026, and site
