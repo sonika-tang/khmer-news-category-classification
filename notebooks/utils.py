@@ -98,9 +98,9 @@ def load_data(version: str = "clean", split_column: str = "split", include_test:
 
 
 def normalize(text: str) -> str:
-    """Unicode NFC + remove zero-width characters + collapse spaces inside each line."""
+    """Unicode NFC + remove zero-width characters and direction marks + collapse spaces inside each line."""
     text = unicodedata.normalize("NFC", text)
-    text = ZERO_WIDTH.sub("", text)
+    text = BIDI_MARKS.sub("", ZERO_WIDTH.sub("", text))
     lines = (re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n"))
     return "\n".join(line for line in lines if line)
 
@@ -116,6 +116,9 @@ def normalize(text: str) -> str:
 
 # zero-width space, non-joiner, joiner, word joiner, byte-order mark
 ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
+# Text-direction marks (left-to-right mark U+200E and the other bidirectional controls), invisible in Khmer
+# text (v1.1, cleaning audit R1). Other format characters, such as the tags of flag emoji, are kept.
+BIDI_MARKS = re.compile("[\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 # the same subscript written two ways: a spelling habit that differs between sites (EDA B4)
 COENG_DA = "\u17d2\u178a"
 COENG_TA = "\u17d2\u178f"
@@ -156,6 +159,23 @@ EMPTY_LINK_LINE = re.compile(
     re.IGNORECASE,
 )
 
+# What a removed link leaves behind (v1.1, cleaning audit R2). Used only on a line that lost a link or handle,
+# so the same words elsewhere are kept. Sites: mostly DAP News (Vietjet and company press releases).
+EMPTY_BRACKETS = re.compile(r"\(\s*\)|\[\s*\]")
+# A label whose link is gone: "Facebook: " followed by nothing, a bullet, or the next label.
+EMPTY_LABEL = re.compile(
+    r"(?:•\s*)?(?:Facebook|Telegram|LinkedIn|Instagram|YouTube|Google maps?|Location|គេហទំព័រ(?:ផ្លូវការ)?"
+    r"|ហ្វេសប៊ុក|តេឡេក្រាម|កាតាឡុកផលិតផលអនឡាញ)\s*(?:Page)?\s*[៖:]\s*"
+    r"(?=$|•|(?:Facebook|Telegram|LinkedIn|Instagram|Google|Location|អ៊ីមែល|ហ្វេសប៊ុក)\b|[^\s៖:]+\s*[៖:])",
+    re.IGNORECASE,
+)
+# A call to action whose destination was the link, at the end of the line: "more information at", "please go to",
+# "via the link". A final ។ stays.
+LINK_STUB = re.compile(
+    r"(?:សម្រាប់ព័ត៌មាន(?:បន្ថែម|លម្អិត)[^។៕\n]{0,80}?\s*)?"
+    r"(?:ព័ត៌មានបន្ថែមនៅ|សូមចូលទៅកាន់(?:គេហទំព័រ)?|(?:តាម(?:រយៈ)?)?តំណភ្ជាប់(?:នេះ)?|visit)\s*[៖:]?\s*(?=[.។]?$)"
+)
+
 # Copyright note "រក្សាសិទ្ធិដោយ៖ name" (EDA B2, B3). Site: CEN, 70% of its articles.
 COPYRIGHT = r"(?:រ)?ក្សារ?សិទ្ធិ?(?:គ្រប់យ៉ាង)? ?ដោយ ?[៖:]? ?[^។៕\n]{0,40}"
 # The three copyright owners seen in the data: removed at the end even when glued to the sentence.
@@ -185,6 +205,7 @@ TRAILING = [
     re.compile(rf"(?:(?<=[។៕”»!?])|(?<=[។៕”»!?] )|\n){CREDIT}$"),
     re.compile(rf"(?:(?<=៕)|(?<=៕ )|(?<=៕\n)){BARE_CREDIT}$"),
     re.compile(r"\n?© ?Agence France-Presse$"),  # agency copyright, DAP News (EDA B1)
+    re.compile(r"(?:(?<=៕)|(?<=៕ ))ដកស្រង់ ?[៖:][^។៕\n]{0,80}$"),  # "excerpted from: ..." after ៕, Koh Santepheap (v1.1, R4)
 ]
 
 # Whole lines removed wherever they are, except the title (EDA B1-B3).
@@ -196,7 +217,18 @@ WHOLE_LINE = [
     re.compile(r"^ប្រែសម្រួល(?:ដោយ)? ?[៖ៈ:][^។៕\n]{1,40}$"),
     re.compile(r"^\(?ប្រភព(?:ព័ត៌មាន)? ?[៖:][^។៕\n]{0,80}\)?$"),     # source line
     re.compile(rf"^{COPYRIGHT}$"),
+    re.compile(r"^និពន្ធដោយ ?[៖:][^\n]{0,200}$"),  # "written by: ..." with a colon, DAP News (v1.1, R4)
+    re.compile(r"^អត្ថបទពាក់ព័ន្ធ ?[៖:]?$"),        # "related articles:" alone on a line, Kampuchea Thmey (v1.1, R4)
 ]
+
+# A press-contact block at the end of a press release (v1.1, cleaning audit R3): one of these headings in the
+# last 12 lines, and an e-mail address after it. Sites: CEN, DAP News. E-mails in news text are kept.
+CONTACT_HEAD = re.compile(
+    r"^(?:សម្រាប់អ្នកសារព័ត៌មាន សូមទាក់ទង|ព័ត៌មានទំនាក់ទំនងសម្រាប់អ្នកសារព័ត៌មាន|ទំនាក់ទំនងប្រព័ន្ធផ្សព្វផ្សាយ"
+    r"|ប្រភព៖[^\n]{0,60}ទីក្រុងចេញផ្សាយ៖|សម្រាប់ព័ត៌មានបន្ថែម[^\n]{0,60}សូមចូល(?:ទៅកាន់|មើល)[^\n]{0,40}៖)"
+)
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+CONTACT_WINDOW = 12
 
 # Exact repeated lines from the EDA B1 table that no pattern covers: the "about the company" text that ends
 # Vietjet press releases. Site: DAP News. (The B1 horoscope lines belong to articles excluded by D5.)
@@ -256,20 +288,42 @@ def remove_openings(line: str) -> str:
         line = stripped
 
 
+def remove_link_residue(line: str) -> str:
+    """Empty brackets, empty labels and a dangling call to action, on a line that lost a link (v1.1, R2)."""
+    line = tidy_spaces(line)
+    while True:  # "( Facebook: )" needs two rounds
+        before = line
+        line = EMPTY_LABEL.sub("", EMPTY_BRACKETS.sub("", line)).strip()
+        if line == before:
+            return LINK_STUB.sub("", line).strip()
+
+
+def remove_contact_block(lines: list[str]) -> list[str]:
+    """Cut a trailing press-contact block: a known heading, and an e-mail address after it (v1.1, R3)."""
+    for i in range(max(1, len(lines) - CONTACT_WINDOW), len(lines)):  # never the title
+        if CONTACT_HEAD.match(lines[i]) and EMAIL.search("\n".join(lines[i:])):
+            return lines[:i]
+    return lines
+
+
 def remove_boilerplate(text: str) -> str:
     """D3 rules on normalized "title\\nbody" text."""
     lines = []
     for line in text.split("\n"):
         without_links = HANDLE.sub("", URL.sub("", line))
-        if without_links != line and EMPTY_LINK_LINE.match(without_links):
-            continue
+        if without_links != line:
+            if EMPTY_LINK_LINE.match(without_links):
+                continue
+            without_links = remove_link_residue(without_links)
+            if not without_links or EMPTY_LINK_LINE.match(without_links):
+                continue
         lines.append(without_links)
     text = tidy_spaces("\n".join(lines))
     lines = text.split("\n")
     # The first line is the title: never drop it as a whole.
     lines = lines[:1] + [line for line in lines[1:]
                          if line not in BOILERPLATE_LINES and not any(p.match(line) for p in WHOLE_LINE)]
-    text = remove_trailing_boilerplate("\n".join(lines))
+    text = remove_trailing_boilerplate("\n".join(remove_contact_block(lines)))
     return SPACE_BEFORE_MARK.sub("", tidy_spaces("\n".join(remove_openings(line) for line in text.split("\n"))))
 
 

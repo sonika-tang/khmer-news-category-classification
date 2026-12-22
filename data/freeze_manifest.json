@@ -1,10 +1,10 @@
 {
   "status": "frozen",
-  "dataset_version": "1.0",
-  "freeze_date": "2026-12-21",
+  "dataset_version": "1.1",
+  "freeze_date": "2026-12-22",
   "sha256": {
     "dataset_raw": "79ddbea7f2a558b56e38ede08e8ea3e7460acb4f2a9667643999824a674c4676",
-    "dataset_clean": "3a8cf842a924bea9d1a9252ea4a67da8c7ad61b4c0f0ef10cbd1a942cc17296d",
+    "dataset_clean": "96dffe6f7471b4ccac52a626e1bed3c38265c24bd2f7d09504132e0a06550a66",
     "splits": "ab568cd9a28a003bfd44ba8ca14cf9ce5edbf10f5809318d01eda876cb9ef6f2",
     "d1_exclusions": "6765983174b9c07b28346cd52ed410f5fb3cf6b033b794d9ad992b9c0531f7c6",
     "d5_review": "a2516544930e89c59e1c65b1c1f2c40cdaaeef4d7b7fe86f4c0f2310e303ed01",
@@ -178,10 +178,16 @@
       ]
     }
   },
-  "frozen_by": "decision of the project owner, after all validation checks passed",
+  "frozen_by": "decision of the project owner (approval of cleaning rules R1-R4), after all validation checks passed",
   "models_trained_on_this_dataset": "none",
+  "previous_version": {
+    "dataset_version": "1.0",
+    "freeze_date": "2026-12-21",
+    "dataset_clean_sha256": "3a8cf842a924bea9d1a9252ea4a67da8c7ad61b4c0f0ef10cbd1a942cc17296d",
+    "changes": "clean_text() gained rules R1-R4 of docs/cleaning_audit.md. The text and tokens of 41 articles (and the title of 2) changed; 2,289 characters removed. Articles, labels, review decisions, duplicate groups and splits are unchanged."
+  },
   "preprocessing": {
-    "text": "clean_text() in notebooks/utils.py: Unicode NFC, zero-width characters, spelling, digits and spacing, then boilerplate removal",
+    "text": "clean_text() in notebooks/utils.py: Unicode NFC, zero-width characters and text-direction marks, spelling, digits and spacing, then boilerplate removal (including link residue, trailing press-contact blocks and three more credit forms since v1.1)",
     "tokens": "khmer-nltk word segmentation of the cleaned text",
     "python": "3.14.11",
     "khmer-nltk": "1.6",
@@ -206,7 +212,7 @@
   },
   "validation": {
     "notebook_checks": "passed",
-    "independent_rebuild": "passed: a second build from the raw data and review files gave byte-identical dataset_clean.jsonl and splits.csv",
-    "local_tests": "168 passed, 0 failed, 0 skipped (local pytest suite, not in the repository)"
+    "independent_rebuild": "passed: a build in a separate copy, from the raw data and review files only, gave byte-identical dataset_clean.jsonl, splits.csv and review files",
+    "local_tests": "257 passed before this manifest was written; the remaining test compares the files with this manifest"
   }
 }
