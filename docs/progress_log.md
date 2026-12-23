@@ -203,3 +203,9 @@ Result, rebuilt with notebook 02 and frozen as **version 1.1**:
   preservation tests for every rule (not part of the repository).
 - Notebook 03 explanations are now static Markdown, and the notebook no longer saves charts to `results/`.
 - No model has been trained.
+## 2026-12-23: XLM-R tuning (dataset version 1.1)
+- Ran 5 settings on a Colab Tesla T4 (15.6 GB). Best: lr 2e-5, batch 8, max length 256,
+  5 epochs (epoch 4 kept). Validation macro-F1 0.9318.
+- Peak GPU memory 4.5 GB, about 0.8 min per epoch, 15.8 min for the whole run.
+- The test split was evaluated once by mistake in the tuning notebook. It was not used to
+  choose settings. The cell was removed.

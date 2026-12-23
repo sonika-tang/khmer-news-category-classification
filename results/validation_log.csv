@@ -1,1 +1,6 @@
 date,who,model,data_version,split,settings,val_accuracy,val_macro_f1,train_time_s,infer_time_s,model_size_mb,notes
+2026-12-23 11:08,Gechty,xlmr,1.1,split,"{""name"": ""xlmr_maxlen_256"", ""max_length"": 256, ""learning_rate"": 2e-05, ""epochs"": 5, ""train_batch_size"": 8, ""seed"": 42}",0.9331,0.9318,948.3,5.833,1129.32,best
+2026-12-23 11:08,Gechty,xlmr,1.1,split,"{""name"": ""xlmr_lr3e5"", ""max_length"": 256, ""learning_rate"": 3e-05, ""epochs"": 5, ""train_batch_size"": 8, ""seed"": 42}",0.9301,0.9283,630.42,5.556,1129.32,
+2026-12-23 11:08,Gechty,xlmr,1.1,split,"{""name"": ""xlmr_batch16"", ""max_length"": 256, ""learning_rate"": 2e-05, ""epochs"": 5, ""train_batch_size"": 16, ""seed"": 42}",0.9301,0.9278,752.16,5.38,1129.32,
+2026-12-23 11:08,Gechty,xlmr,1.1,split,"{""name"": ""xlmr_lr1e5"", ""max_length"": 256, ""learning_rate"": 1e-05, ""epochs"": 5, ""train_batch_size"": 8, ""seed"": 42}",0.924,0.9217,573.6,5.622,1129.32,
+2026-12-23 11:08,Gechty,xlmr,1.1,split,"{""name"": ""xlmr_maxlen_512"", ""max_length"": 512, ""learning_rate"": 2e-05, ""epochs"": 5, ""train_batch_size"": 8, ""seed"": 42}",0.924,0.9209,1290.0,12.608,1129.32,
