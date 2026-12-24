@@ -216,3 +216,46 @@ balanced Logistic Regression:
 Both beat the majority baseline (validation macro-F1 0.0529). The segmented-word pipeline was saved to
 `models/tfidf_logreg_clean.joblib` and is now used by the demo. Lowest validation class F1 was economy
 (0.8673 for the winning word model).
+
+## 2026-12-23: majority and TF-IDF + Logistic Regression baseline (#5)
+Following D9, the notebook compared separate segmented-word and character n-gram TF-IDF representations with no
+initial stopword removal. Both used 5-fold grouped, stratified cross-validation on the clean training split and
+balanced Logistic Regression:
+- Segmented words: unigram/bigram, `min_df=1/2`, `C=0.1/1/10`; winner unigram, `min_df=1`, `C=10`,
+  grouped CV macro-F1 0.9028 and validation macro-F1 0.9249.
+- Character n-grams: `(2,4)`/`(2,5)`, `min_df=1/2`, `C=0.1/1/10`; winner `(2,5)`, `min_df=2`, `C=10`,
+  grouped CV macro-F1 0.8985 and validation macro-F1 0.9192.
+
+Both beat the majority baseline (validation macro-F1 0.0529). The segmented-word pipeline was saved to
+`models/tfidf_logreg_clean.joblib` and is now used by the demo. Lowest validation class F1 was economy
+(0.8673 for the winning word model).
+
+## 2026-12-23: TF-IDF + Linear SVM and raw-vs-clean experiments
+
+Trained word- and character-level TF-IDF models with Linear SVM using five-fold
+`StratifiedGroupKFold` and Macro-F1. The word model was selected by CV Macro-F1
+(**0.9078**); its validation Macro-F1 was **0.9340**. Saved as
+`models/tfidf_svm_clean.joblib`.
+
+Compared raw and clean text with the same character-level setup:
+- **Raw:** CV Macro-F1 0.9158; validation Macro-F1 0.9277.
+- **Clean:** CV Macro-F1 0.9075; validation Macro-F1 0.9341.
+
+Also compared the raw character model with the clean, segmented word model.
+The clean word model scored 0.9340 on validation, compared with 0.9277 for raw
+character TF-IDF, while raw text scored higher in cross-validation. The results
+do not show a consistent classification improvement from cleaning.
+
+Feature analysis found fewer potential website-specific features among the
+top features for clean text (6% vs. 15% for raw text), and no EDA B-tagged
+features in the clean model's top features. The raw model was saved as
+`models/tfidf_svm_raw.joblib` (37.30 MB).
+
+Both comparisons used the same 2,303 training and 329 validation articles,
+with matching IDs, labels, groups and split assignments. The test set was not used.
+## 2026-12-23: XLM-R tuning (dataset version 1.1)
+- Ran 5 settings on a Colab Tesla T4 (15.6 GB). Best: lr 2e-5, batch 8, max length 256,
+  5 epochs (epoch 4 kept). Validation macro-F1 0.9318.
+- Peak GPU memory 4.5 GB, about 0.8 min per epoch, 15.8 min for the whole run.
+- The test split was evaluated once by mistake in the tuning notebook. It was not used to
+  choose settings. The cell was removed.
