@@ -203,3 +203,16 @@ Result, rebuilt with notebook 02 and frozen as **version 1.1**:
   preservation tests for every rule (not part of the repository).
 - Notebook 03 explanations are now static Markdown, and the notebook no longer saves charts to `results/`.
 - No model has been trained.
+
+## 2026-12-23: majority and TF-IDF + Logistic Regression baseline (#5)
+Following D9, the notebook compared separate segmented-word and character n-gram TF-IDF representations with no
+initial stopword removal. Both used 5-fold grouped, stratified cross-validation on the clean training split and
+balanced Logistic Regression:
+- Segmented words: unigram/bigram, `min_df=1/2`, `C=0.1/1/10`; winner unigram, `min_df=1`, `C=10`,
+  grouped CV macro-F1 0.9028 and validation macro-F1 0.9249.
+- Character n-grams: `(2,4)`/`(2,5)`, `min_df=1/2`, `C=0.1/1/10`; winner `(2,5)`, `min_df=2`, `C=10`,
+  grouped CV macro-F1 0.8985 and validation macro-F1 0.9192.
+
+Both beat the majority baseline (validation macro-F1 0.0529). The segmented-word pipeline was saved to
+`models/tfidf_logreg_clean.joblib` and is now used by the demo. Lowest validation class F1 was economy
+(0.8673 for the winning word model).
