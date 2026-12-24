@@ -246,3 +246,16 @@ with matching IDs, labels, groups and split assignments. The test set was not us
 - Peak GPU memory 4.5 GB, about 0.8 min per epoch, 15.8 min for the whole run.
 - The test split was evaluated once by mistake in the tuning notebook. It was not used to
   choose settings. The cell was removed.
+
+## 2026-12-24: test-set final evaluation (#6)
+Evaluated the majority baseline and all four final models once on the 663-article test split.
+The main test result is from `results/test_results.csv`; confusion matrices are in `results/confusion_*.png`.
+- **Best:** raw-text character TF-IDF + Linear SVM: accuracy **0.9186**, macro-F1 **0.9159**.
+- The clean-word TF-IDF + Linear SVM: accuracy **0.9140**, macro-F1 **0.9115**.
+- Raw SVM beats the clean SVM by **0.0046 accuracy** and **0.0044 macro-F1**.
+- Clean TF-IDF + Logistic Regression: accuracy **0.9035**, macro-F1 **0.9007**.
+- XLM-R: accuracy **0.8778**, macro-F1 **0.8721**.
+- Majority baseline: accuracy **0.1885**, macro-F1 **0.0529**.
+- Winning-model cost: 85.53 s training, 1.5367 s whole-test inference (0.002318 s/article), 35.57 MB.
+- Lowest winning-model class F1: entertainment **0.8586**, economy **0.8707**, technology **0.9032**;
+  sport is strongest at **0.9921**.
