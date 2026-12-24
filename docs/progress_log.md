@@ -203,3 +203,27 @@ Result, rebuilt with notebook 02 and frozen as **version 1.1**:
   preservation tests for every rule (not part of the repository).
 - Notebook 03 explanations are now static Markdown, and the notebook no longer saves charts to `results/`.
 - No model has been trained.
+
+## 2026-12-23: TF-IDF + Linear SVM and raw-vs-clean experiments
+
+Trained word- and character-level TF-IDF models with Linear SVM using five-fold
+`StratifiedGroupKFold` and Macro-F1. The word model was selected by CV Macro-F1
+(**0.9078**); its validation Macro-F1 was **0.9340**. Saved as
+`models/tfidf_svm_clean.joblib`.
+
+Compared raw and clean text with the same character-level setup:
+- **Raw:** CV Macro-F1 0.9158; validation Macro-F1 0.9277.
+- **Clean:** CV Macro-F1 0.9075; validation Macro-F1 0.9341.
+
+Also compared the raw character model with the clean, segmented word model.
+The clean word model scored 0.9340 on validation, compared with 0.9277 for raw
+character TF-IDF, while raw text scored higher in cross-validation. The results
+do not show a consistent classification improvement from cleaning.
+
+Feature analysis found fewer potential website-specific features among the
+top features for clean text (6% vs. 15% for raw text), and no EDA B-tagged
+features in the clean model's top features. The raw model was saved as
+`models/tfidf_svm_raw.joblib` (37.30 MB).
+
+Both comparisons used the same 2,303 training and 329 validation articles,
+with matching IDs, labels, groups and split assignments. The test set was not used.
