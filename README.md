@@ -38,8 +38,10 @@ effect of text cleaning and how well the models generalize to an unseen news sou
 | Data collection and label mapping | Done |
 | Cleaning, duplicate review, label review, splits | Done. **Dataset version 1.1 is frozen** (2026-12-22, by decision of the project owner; it replaced version 1.0 after the cleaning audit) |
 | Exploratory analysis (`01_eda_raw`, `03_eda_clean`) | Done |
-| Model training (`04` to `06`) | **Not started**: the notebooks are outlines and no model has been trained on the frozen dataset |
-| Final evaluation (`07`) and demo | Not started; the demo needs a trained model |
+| Model training and validation (`04` to `06`) | Done: majority baseline and TF-IDF + Logistic Regression (`04`), TF-IDF + Linear SVM and raw vs. cleaned text (`05`), XLM-RoBERTa tuning (`06`). See [Results](#results) |
+| Final evaluation (`07`) | Pending. The random test split was evaluated once by mistake during XLM-RoBERTa tuning (see [Methodology](#methodology)) |
+| DAP News source-holdout evaluation (`split_heldout`) | Pending |
+| Demo | Uses the clean TF-IDF + SVM model (`models/tfidf_svm_clean.joblib`); the final model choice is pending |
 
 ## Objectives
 
@@ -137,7 +139,7 @@ IR snapshot ─► label mapping ─► review decisions ─► cleaning & norma
         ┌───────────────────┬────────────┴──────────┬───────────────────────────┐
  Majority baseline   TF-IDF + LogReg        TF-IDF + SVM                 XLM-RoBERTa
                                          │
-               validation (model selection)  ─►  test set (evaluated once)
+               validation (model selection)  ─►  test set (final evaluation, pending)
 ```
 
 - **Preprocessing:** Unicode NFC, zero-width character removal, spelling, digit and spacing
@@ -155,17 +157,22 @@ IR snapshot ─► label mapping ─► review decisions ─► cleaning & norma
 | `split` | 2,303 | 329 | 663 | 16 |
 | `split_heldout` | 2,091 | 302 | 897 | 21 |
 
-Planned modeling (not yet run):
-- **Features:** TF-IDF on word and character n-grams for the classical models. XLM-RoBERTa uses its
-  own subword tokenizer.
-- **Model selection:** grid search with 5-fold grouped, stratified cross-validation on the training set only,
-  with class-balanced weights.
+Modeling (validation experiments done; final evaluation pending):
+- **Features:** separate TF-IDF representations on segmented words and on character n-grams for the
+  classical models, with no stopword removal. XLM-RoBERTa uses its own subword tokenizer.
+- **Model selection:** for the classical models, grid search with 5-fold grouped, stratified cross-validation
+  (`StratifiedGroupKFold`) on the training set only, with class-balanced weights, selected by CV macro-F1.
+  XLM-RoBERTa settings (learning rate, batch size, max length) were chosen by validation macro-F1, with
+  class-balanced loss weights.
 - **Experiments:**
-  - Raw vs. cleaned text with the best classical model.
-  - Cross-source generalization: train on three sources, test on the held-out DAP News.
+  - Raw vs. cleaned text: done with the same character-level TF-IDF + SVM setup. The results do not show a
+    consistent improvement from cleaning (raw is higher in CV, clean is higher on validation).
+  - Cross-source generalization: train on three sources, test on the held-out DAP News (pending).
 - **Evaluation:** accuracy, macro precision/recall/F1, per-class F1 and confusion matrices, plus
-  training time, inference time and model size. The test set is used once, after all model
-  selection is complete.
+  training time, inference time and model size.
+- **Test split caveat:** the random test split (`split == "test"`) was evaluated once by mistake in
+  `06_xlmr.ipynb` during XLM-RoBERTa tuning. It was not used to choose settings, but it has been seen, so it
+  must not be described as an untouched final holdout. The DAP News source-holdout test is not affected.
 
 ## Repository Structure
 
@@ -253,13 +260,25 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_prepare_clean.i
 - **Pinned dependencies:** exact package versions are listed in `requirements.txt`.
 - **Shared preprocessing:** text cleaning is defined once in `notebooks/utils.py` and used by every
   model and by the demo.
-- **Test-set discipline:** only `07_final_evaluation.ipynb` evaluates on the test split (notebook 02 reads
-  it only to check IDs and labels, notebook 03 only to describe the dataset, never for vocabulary).
+- **Test-set discipline:** the final evaluation on the test split belongs in `07_final_evaluation.ipynb`
+  (notebook 02 reads it only to check IDs and labels, notebook 03 only to describe the dataset, never for
+  vocabulary). Exception: `06_xlmr.ipynb` evaluated the random test split once by mistake during tuning, so
+  that split is no longer an untouched holdout.
 - **Experiment log:** every validation run is appended to `results/validation_log.csv`.
 
 ## Results
 
-*In progress.* Final test-set results will be reported here after the evaluation phase.
+*In progress.* Validation results (clean text, dataset version 1.1, 329 validation articles; details in
+`results/validation_log.csv`):
+
+| Model | Selected setting | CV macro-F1 | Val. accuracy | Val. macro-F1 |
+|---|---|---:|---:|---:|
+| Majority-class baseline | – | – | 0.1884 | 0.0529 |
+| TF-IDF + Logistic Regression | words, unigram, `min_df=1`, `C=10` | 0.9028 | 0.9271 | 0.9249 |
+| TF-IDF + Linear SVM | words, unigram/bigram, `min_df=1`, `C=10` | 0.9078 | 0.9362 | 0.9340 |
+| XLM-RoBERTa | lr 2e-5, batch 8, max length 256 | – | 0.9331 | 0.9318 |
+
+Final test-set results will be reported here after the evaluation phase.
 
 | Model | Accuracy | Macro-F1 | Training time | Inference time | Model size |
 |---|---:|---:|---:|---:|---:|
