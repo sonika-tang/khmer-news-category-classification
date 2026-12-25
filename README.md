@@ -1,64 +1,66 @@
 # Khmer News Article Classification
 
-Supervised multi-class text classification of Khmer news articles into six categories:
-**politics, economy, entertainment, sport, technology** and **life**.
+Supervised multi-class text classification of Khmer news articles into six categories: **politics, economy, entertainment, sport, technology, and life**.
 
-Khmer is a low-resource language written without spaces between words, so standard text pipelines do
-not apply directly. This project builds a labeled Khmer news dataset and compares classical and
-transformer-based classifiers on predictive performance and computational cost. It also studies the
-effect of text cleaning and how well the models generalize to an unseen news source.
+Khmer is a low-resource language written without spaces between words, making conventional text-processing pipelines challenging to apply directly. This project builds a labeled Khmer news dataset and compares classical machine learning and transformer-based classifiers in terms of predictive performance and computational cost. It also investigates the effect of text cleaning and evaluates how well models generalize to an unseen news source.
 
-> **Course:** Fundamental of Machine Learning · **Group 4**
+> **Course:** Fundamental of Machine Learning · **Group 4**  
 > **Lecturers:** Mr. Soklay HENG, Ms. Sokchovy MONIRATH
 
 ---
 
 ## Table of Contents
 
-- [Current status](#current-status)
-1. [Objectives](#objectives)
-2. [Dataset](#dataset)
-3. [Methodology](#methodology)
-4. [Repository Structure](#repository-structure)
-5. [Getting Started](#getting-started)
-6. [Reproducibility](#reproducibility)
-7. [Results](#results)
-8. [Demo](#demo)
-9. [Team](#team)
-10. [Acknowledgements](#acknowledgements)
-11. [References](#references)
-- [Data availability](#data-availability) · [Known limitations](#known-limitations)
+- [Current Status](#current-status)
+- [Objectives](#objectives)
+- [Dataset](#dataset)
+- [Methodology](#methodology)
+- [Repository Structure](#repository-structure)
+- [Getting Started](#getting-started)
+- [Reproducibility](#reproducibility)
+- [Results and Discussion](#results-and-discussion)
+- [Demo](#demo)
+- [Known Limitations](#known-limitations)
+- [Data Availability and Ethics](#data-availability-and-ethics)
+- [Team](#team)
+- [Acknowledgements](#acknowledgements)
+- [References](#references)
 
 ---
 
-## Current status
+## Current Status
 
-| Stage | State |
+| Stage | Status |
 |---|---|
-| Data collection and label mapping | Done |
-| Cleaning, duplicate review, label review, splits | Done. **Dataset version 1.1 is frozen** (2026-12-22, by decision of the project owner; it replaced version 1.0 after the cleaning audit) |
-| Exploratory analysis (`01_eda_raw`, `03_eda_clean`) | Done |
-| Model training and validation (`04` to `06`) | Done: majority baseline and TF-IDF + Logistic Regression (`04`), TF-IDF + Linear SVM and raw vs. cleaned text (`05`), XLM-RoBERTa tuning (`06`). See [Results](#results) |
-| Final evaluation (`07`) | Pending. The random test split was evaluated once by mistake during XLM-RoBERTa tuning (see [Methodology](#methodology)) |
-| DAP News source-holdout evaluation (`split_heldout`) | Pending |
-| Demo | Uses the clean TF-IDF + SVM model (`models/tfidf_svm_clean.joblib`); the final model choice is pending |
+| Data collection and label mapping | Completed |
+| Data cleaning, duplicate review, label review, and splits | Completed |
+| Exploratory data analysis | Completed |
+| Classical model training and validation | Completed |
+| XLM-RoBERTa fine-tuning | Completed |
+| Random-split test evaluation | Completed |
+| DAP News source-holdout evaluation | Completed |
+| Error analysis and model comparison | Completed |
+| Streamlit demonstration | Available |
+
+**Dataset version 1.1 is frozen**. It replaces version 1.0 following the cleaning and label-review audit.
 
 ## Objectives
 
 - Build a labeled Khmer news dataset covering six categories.
-- Implement and compare three models:
-  - TF-IDF + Logistic Regression (baseline)
-  - TF-IDF + Support Vector Machine
-  - Fine-tuned XLM-RoBERTa
-- Measure the effect of text cleaning by training and evaluating on raw and cleaned text.
-- Compare models on accuracy and on cost: training time, inference time and model size.
-- Analyze errors and evaluate generalization to a news source held out from training.
+- Implement and compare three classification approaches:
+  - TF-IDF + Logistic Regression (baseline).
+  - TF-IDF + Support Vector Machine (SVM).
+  - Fine-tuned XLM-RoBERTa.
+- Investigate the effect of text cleaning by comparing models trained on raw and cleaned text.
+- Evaluate classification performance using accuracy, precision, recall, and macro-F1.
+- Compare computational costs, including training time, inference time, and model size.
+- Analyze classification errors and evaluate generalization to a news source excluded from training.
 
 ## Dataset
 
-The articles were crawled from four Cambodian news websites in our Information Web Retrieval &
-Analytics course project. This repository uses a frozen, checksummed snapshot of that crawl
-(`data/ir_snapshot/`).
+The articles were collected from four Cambodian news websites as part of our Information Web Retrieval & Analytics course project. This repository uses a frozen, checksummed snapshot of that crawl (`data/ir_snapshot/`).
+
+### Data Sources
 
 | Source | Labeled (raw) | After cleaning |
 |---|---:|---:|
@@ -68,68 +70,96 @@ Analytics course project. This repository uses a frozen, checksummed snapshot of
 | Koh Santepheap | 950 | 882 |
 | **Total** | **3,504** | **3,311** |
 
-| Class | politics | economy | entertainment | sport | technology | life |
-|---|---:|---:|---:|---:|---:|---:|
-| Articles | 600 | 600 | 579 | 600 | 600 | 525 |
+### Initial Class Distribution
 
-Labels come from each website's own section, mapped to a shared six-class scheme in
-[`config.json`](config.json). The class counts above are before the exclusions. For provenance,
-the label mapping, crawl credit, ethics and known biases, see [docs/dataset.md](docs/dataset.md).
+The following counts represent the labeled articles before the approved exclusions.
 
-After the approved exclusions, **3,311 articles** remain. 16 of them have an uncertain label and are `unscored`:
-kept in the files, but never used for training, validation or testing. The other **3,295** have a class:
+| Class | Articles |
+|---|---:|
+| Politics | 600 |
+| Economy | 600 |
+| Entertainment | 579 |
+| Sport | 600 |
+| Technology | 600 |
+| Life | 525 |
+| **Total** | **3,504** |
 
-| Class | politics | economy | entertainment | sport | technology | life |
-|---|---:|---:|---:|---:|---:|---:|
-| Articles | 608 | 577 | 493 | 623 | 470 | 524 |
+Labels were derived from each website's original news sections and mapped to a shared six-class classification scheme in [`config.json`](config.json).
 
-27 articles were excluded as unusable (26 English-only, 1 audio introduction) and 166 as out of scope
-(heritage-culture and horoscopes); 45 labels differ from the site label.
+### Final Dataset
 
-### Data preparation workflow
+After the approved exclusions and label-review decisions, **3,311 articles** remain.
 
-`notebooks/02_prepare_clean.ipynb` runs these steps and validates the result:
+- 3,295 articles have confirmed class labels.
+- 16 articles have uncertain labels and are marked `unscored`.
+- 27 articles were excluded as unusable (26 English-only articles and one audio introduction).
+- 166 articles were excluded as out of scope (heritage-culture and horoscopes).
+- 45 labels differ from their original website labels following review.
 
-1. Verify the snapshot checksums and map site sections to the six classes.
-2. Apply the approved exclusions (D1, D5) and label decisions.
-3. Clean and segment the text.
-4. Find near-duplicate candidates, apply the saved review verdicts and group the articles.
-5. Assign splits, write the outputs, validate them and compare them with the freeze manifest.
+Final class distribution:
 
-Decisions are recorded in `data/review/`; the raw data is never edited.
+| Class | Articles |
+|---|---:|
+| Politics | 608 |
+| Economy | 577 |
+| Entertainment | 493 |
+| Sport | 623 |
+| Technology | 470 |
+| Life | 524 |
+| **Total labeled** | **3,295** |
 
-### Review files
+### Data Preparation Workflow
 
-The project owner chose a simplified format: the files in `data/review/` record **decisions only**. They do
-not hold reasons, reviewer notes or approval history.
+The data preparation process is implemented in `notebooks/02_prepare_clean.ipynb`.
 
-| File | Purpose | Columns | Decision values |
-|---|---|---|---|
-| `d1_exclusions.csv` | 27 unusable articles | `doc_id, original_label, decision` | `decision`: `EXCLUDE` |
-| `d5_review.csv` | 207 scope and label decisions | `doc_id, original_label, final_action, final_label` | `final_action`: `keep` or `exclude`; `final_label`: a class, empty if excluded |
-| `duplicate_review.csv` | 75 candidate duplicate pairs | `doc_id_a, doc_id_b, verdict` | `verdict`: `duplicate` or `not_duplicate` (empty would mean pending; none is) |
-| `label_decisions.csv` | 8 later label decisions | `doc_id, original_label, final_label` | `final_label`: a class |
-| `uncertain_labels.csv` | 22 articles without a reliable label | `doc_id, original_label` | none: being listed is the decision |
+1. Verify the raw crawl snapshot using its checksums.
+2. Map website-specific sections to the six classification categories.
+3. Apply approved exclusions and label-review decisions.
+4. Normalize, clean, and segment Khmer text.
+5. Identify near-duplicate candidates and apply manual review decisions.
+6. Group related articles to prevent data leakage across splits.
+7. Assign reproducible train, validation, and test splits.
+8. Validate the generated dataset against the freeze manifest.
 
-"A class" is one of the six in `config.json`; `original_label` is the label in the raw dataset.
+All review decisions are recorded in `data/review/`. The original raw data is never modified.
 
-### Duplicate review
+### Review Files
 
-75 candidate pairs: **30 duplicate, 45 not duplicate, none pending**. The verdicts are the project owner's. 25
-pairs have both articles in the dataset: neither is deleted, and they always share a split. The other 5 pairs only
-involve excluded articles.
+The project owner selected a simplified review format. These files record final decisions only; they do not contain reasons, reviewer notes, or approval history.
 
-### Label review
+| File | Purpose | Main Decision Field |
+|---|---|---|
+| `d1_exclusions.csv` | 27 unusable articles | `decision`: `EXCLUDE` |
+| `d5_review.csv` | 207 scope and label decisions | `final_action`: `keep` / `exclude` |
+| `duplicate_review.csv` | 75 candidate duplicate pairs | `verdict`: `duplicate` / `not_duplicate` |
+| `label_decisions.csv` | 8 later label decisions | `final_label` |
+| `uncertain_labels.csv` | 22 articles without reliable labels | Listed articles are considered uncertain |
 
-- D5 reviewed 207 out-of-scope candidates: 166 excluded and 41 kept (39 of them relabelled). The
-  recommendations were AI-assisted and accepted by the project owner; this is **not** a team consensus.
-- Two duplicate pairs had conflicting labels. `cen_929226` changed from politics to sport and `dap_626506`
-  from economy to entertainment (`data/review/label_decisions.csv`).
-- Three reviewers read a sample of 115 articles. By majority 89 labels are correct, 18 wrong, 4 ambiguous and 4 have
-  no majority. Four wrong labels were corrected (`dap_505429` and `ks_1834530` to economy, `ks_2015362` to life,
-  `cen_885070` to sport). The other 22 articles are uncertain: 6 were already excluded and 16 are `unscored`.
+### Duplicate Review
+
+A total of 75 candidate duplicate pairs were reviewed:
+
+- 30 pairs were classified as duplicates.
+- 45 pairs were classified as non-duplicates.
+- No pairs remain pending.
+
+The verdicts were determined by the project owner. Among the 30 duplicate pairs, 25 have both articles in the dataset. Neither article was deleted; related articles always share the same split. The remaining five pairs involve excluded articles.
+
+### Label Review
+
+- D5 reviewed 207 out-of-scope candidates: 166 were excluded and 41 were retained, including 39 relabeled articles. Recommendations were AI-assisted and accepted by the project owner; this was not a team consensus.
+- Two duplicate pairs contained conflicting labels. `cen_929226` changed from politics to sport, while `dap_626506` changed from economy to entertainment.
+- Three reviewers independently examined a sample of 115 articles:
+  - 89 labels were considered correct by majority.
+  - 18 labels were considered incorrect.
+  - 4 were ambiguous.
+  - 4 had no reviewer majority.
+
+Four incorrect labels were corrected. The remaining 22 articles were classified as uncertain: six were already excluded, and 16 remain in the dataset as `unscored`.
 
 ## Methodology
+
+### Overall Workflow
 
 ```
 IR snapshot ─► label mapping ─► review decisions ─► cleaning & normalization ─► Khmer word segmentation
@@ -142,179 +172,355 @@ IR snapshot ─► label mapping ─► review decisions ─► cleaning & norma
                validation (model selection)  ─►  test set (final evaluation, pending)
 ```
 
-- **Preprocessing:** Unicode NFC, zero-width character removal, spelling, digit and spacing
-  normalization, boilerplate removal, and word segmentation with `khmer-nltk`.
-- **Near-duplicates:** character 5-gram TF-IDF similarity above 0.8, or shorter-article overlap above
-  0.75 (a heuristic); candidates are reviewed by hand and grouped articles never cross splits.
-- **Splits:** seed 42, target 70/10/20, balanced over class and website, groups kept whole. Each article's
-  position comes from a hash of the seed and its ID, so the splits are reproducible.
-- **DAP source-holdout experiment:** a second split (`split_heldout`) tests on every DAP News article and
-  trains on the other three sources. Articles grouped with a DAP article are left out (`unscored`).
-- **Uncertain labels:** the 16 articles have an empty `label` and are `unscored` in both columns.
+### Preprocessing
 
-| Column | train | val | test | unscored |
+Khmer text requires language-specific processing because words are not separated by conventional whitespace.
+
+The preprocessing pipeline includes:
+
+- Unicode NFC normalization.
+- Zero-width character removal.
+- Spelling, digit, and spacing normalization.
+- Boilerplate removal.
+- Khmer word segmentation using `khmer-nltk`.
+
+### Near-Duplicate Detection
+
+Near-duplicate candidates were identified using:
+
+- Character 5-gram TF-IDF similarity above 0.8.
+- Shorter-article overlap above 0.75.
+
+These thresholds are heuristic. Candidate pairs were reviewed manually, and related articles were grouped to prevent cross-split leakage.
+
+### Data Splitting
+
+The primary dataset uses a grouped, stratified 70/10/20 split:
+
+- Training: 70%.
+- Validation: 10%.
+- Testing: 20%.
+
+The split uses seed 42 and balances class and website distributions while keeping article groups together.
+
+Each article's split assignment is determined by a hash of the seed and article ID, ensuring reproducibility.
+
+A second split, `split_heldout`, is used for cross-source evaluation. All DAP News articles are reserved for testing, while the other three sources are used for training and validation. Articles grouped with DAP News articles are excluded from this experiment.
+
+| Split | Train | Validation | Test | Unscored |
 |---|---:|---:|---:|---:|
 | `split` | 2,303 | 329 | 663 | 16 |
 | `split_heldout` | 2,091 | 302 | 897 | 21 |
 
-Modeling (validation experiments done; final evaluation pending):
-- **Features:** separate TF-IDF representations on segmented words and on character n-grams for the
-  classical models, with no stopword removal. XLM-RoBERTa uses its own subword tokenizer.
-- **Model selection:** for the classical models, grid search with 5-fold grouped, stratified cross-validation
-  (`StratifiedGroupKFold`) on the training set only, with class-balanced weights, selected by CV macro-F1.
-  XLM-RoBERTa settings (learning rate, batch size, max length) were chosen by validation macro-F1, with
-  class-balanced loss weights.
-- **Experiments:**
-  - Raw vs. cleaned text: done with the same character-level TF-IDF + SVM setup. The results do not show a
-    consistent improvement from cleaning (raw is higher in CV, clean is higher on validation).
-  - Cross-source generalization: train on three sources, test on the held-out DAP News (pending).
-- **Evaluation:** accuracy, macro precision/recall/F1, per-class F1 and confusion matrices, plus
-  training time, inference time and model size.
-- **Test split caveat:** the random test split (`split == "test"`) was evaluated once by mistake in
-  `06_xlmr.ipynb` during XLM-RoBERTa tuning. It was not used to choose settings, but it has been seen, so it
-  must not be described as an untouched final holdout. The DAP News source-holdout test is not affected.
+### Model Development
+
+Three classification approaches were investigated.
+
+**1. TF-IDF + Logistic Regression**
+
+A classical machine learning baseline using TF-IDF features extracted from segmented Khmer words.
+
+**2. TF-IDF + Linear SVM**
+
+A linear Support Vector Machine trained using TF-IDF representations. Both word-based and character-based features were investigated, including raw and cleaned text.
+
+**3. Fine-tuned XLM-RoBERTa**
+
+A multilingual transformer model fine-tuned for six-class Khmer news classification using its own subword tokenizer.
+
+### Model Selection and Evaluation
+
+- Classical models use 5-fold grouped, stratified cross-validation (`StratifiedGroupKFold`) on the training set.
+- Hyperparameters are selected using cross-validation macro-F1.
+- XLM-RoBERTa settings, including learning rate, batch size, and maximum sequence length, are selected using validation macro-F1.
+- Class-balanced weights are used to address class imbalance.
+
+The evaluation considers:
+
+- Accuracy.
+- Macro precision.
+- Macro recall.
+- Macro-F1.
+- Per-class F1.
+- Confusion matrices.
+- Training time.
+- Inference time per article.
+- Model size.
+
+### Experimental Considerations
+
+**Raw vs. cleaned text:** A matched character-SVM experiment investigates the effect of text cleaning. Results differ between cross-validation and validation, so cleaning did not demonstrate a consistent classification improvement.
+
+**Cross-source generalization:** A separate experiment trains on three news sources and evaluates on unseen DAP News articles.
 
 ## Repository Structure
 
-```
-├── config.json                 Label mapping, random seed, split ratios, held-out source, paths
-├── requirements.txt            Pinned Python dependencies
+```text
+├── config.json
+├── requirements.txt
 ├── data/
-│   ├── ir_snapshot/            Frozen raw crawl + MANIFEST.json (source commit, checksums)
-│   ├── dataset_raw.jsonl       Labeled, deduplicated text as scraped        ┐
-│   ├── dataset_clean.jsonl     Cleaned and segmented text                   ├ generated by notebook 02
-│   ├── splits.csv              Labels, groups and split assignments          ┘
-│   ├── freeze_manifest.json    Checksums, counts and settings of the frozen dataset
-│   └── review/                 Exclusion, label and duplicate decision records
+│   ├── ir_snapshot/
+│   ├── dataset_raw.jsonl
+│   ├── dataset_clean.jsonl
+│   ├── splits.csv
+│   ├── freeze_manifest.json
+│   └── review/
 ├── notebooks/
-│   ├── 01_eda_raw.ipynb        Exploratory analysis of the raw data, decisions D1–D12
-│   ├── 02_prepare_clean.ipynb  Label mapping, cleaning, duplicate groups, splits, validation
-│   ├── 03_eda_clean.ipynb      Analysis of the cleaned data, charts for the presentation
-│   ├── 04_tfidf_logreg.ipynb   TF-IDF + Logistic Regression, majority-class baseline
-│   ├── 05_tfidf_svm.ipynb      TF-IDF + SVM, raw vs. cleaned text
-│   ├── 06_xlmr.ipynb           XLM-RoBERTa fine-tuning (GPU)
-│   ├── 07_final_evaluation.ipynb  Test-set evaluation, comparison, error analysis
-│   └── utils.py                Text cleaning, data loading, metrics, experiment logging
+│   ├── 01_eda_raw.ipynb
+│   ├── 02_prepare_clean.ipynb
+│   ├── 03_eda_clean.ipynb
+│   ├── 04_tfidf_logreg.ipynb
+│   ├── 05_tfidf_svm.ipynb
+│   ├── 06_xlmr.ipynb
+│   ├── 07_final_evaluation.ipynb
+│   └── utils.py
 ├── docs/
-│   ├── dataset.md              Data card: sources, labels, counts, ethics, biases
-│   └── progress_log.md         Dated record of work and decisions
+│   ├── dataset.md
+│   ├── cleaning_audit.md
+│   └── progress_log.md
 ├── results/
-│   └── validation_log.csv      Every validation run: model, settings, metrics, cost
-├── models/                     Trained models (not tracked by git)
+│   ├── validation_log.csv
+│   ├── test_results.csv
+│   ├── confusion_*.png
+│   ├── confusion_heldout.png
+│   └── error_review.csv
+├── models/
 └── demo/
-    └── app.py                  Streamlit demo application
+    └── app.py
 ```
+
+| Directory / File | Description |
+|---|---|
+| `config.json` | Label mapping, random seed, split ratios, and paths |
+| `requirements.txt` | Pinned Python dependencies |
+| `data/` | Raw and processed datasets, splits, and review decisions |
+| `notebooks/` | Data preparation, EDA, training, and evaluation notebooks |
+| `docs/` | Dataset documentation, cleaning audit, and progress log |
+| `results/` | Experiment metrics, confusion matrices, and error analysis |
+| `models/` | Trained model artifacts (not tracked by Git) |
+| `demo/` | Streamlit application |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.14 (the version the pinned dependencies are tested with)
-- A GPU for XLM-RoBERTa fine-tuning (Google Colab is sufficient)
+- Python 3.14 
+- Git.
+- JupyterLab.
+- A GPU for XLM-RoBERTa fine-tuning. Google Colab is sufficient.
 
 ### Installation
 
+Clone the repository:
+
 ```bash
-git clone <repository-url>
+git clone https://github.com/sonika-tang/khmer-news-category-classification.git
+
 cd khmer-news-category-classification
+```
+
+Create and activate a virtual environment:
+
+```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+```
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+Linux / macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
-### Usage
+### Running the Notebooks
 
-Launch Jupyter and run the notebooks in numerical order:
+Start JupyterLab:
 
 ```bash
 jupyter lab
 ```
 
-| Step | Notebook | Output |
+Run the notebooks in numerical order:
+
+| Step | Notebook | Purpose |
 |---|---|---|
-| 1 | `01_eda_raw` | Findings recorded in `docs/progress_log.md`; decisions D1–D12 |
-| 2 | `02_prepare_clean` | `data/dataset_clean.jsonl`, `data/splits.csv`, `data/review/duplicate_review.csv` |
-| 3 | `03_eda_clean` | Tables and findings about the cleaned data; five charts in `results/` |
-| 4 | `04`–`06` model notebooks | Models in `models/`, metrics in `results/validation_log.csv` |
-| 5 | `07_final_evaluation` | Test metrics, confusion matrices and comparison in `results/` |
+| 1 | `01_eda_raw.ipynb` | Raw dataset exploration and initial decisions |
+| 2 | `02_prepare_clean.ipynb` | Label mapping, cleaning, duplicate grouping, and splitting |
+| 3 | `03_eda_clean.ipynb` | Cleaned dataset analysis and visualizations |
+| 4 | `04_tfidf_logreg.ipynb` | Logistic Regression baseline |
+| 5 | `05_tfidf_svm.ipynb` | SVM and raw vs. cleaned text experiments |
+| 6 | `06_xlmr.ipynb` | XLM-RoBERTa fine-tuning |
+| 7 | `07_final_evaluation.ipynb` | Final evaluation and error analysis |
 
-Notebooks import `utils.py` from the same folder, so start Jupyter from the repository root or from
-`notebooks/`. To run `06_xlmr.ipynb` on Google Colab, use the setup cell at the top of the notebook.
+Notebooks import `utils.py` from the same directory. Start Jupyter from the repository root or `notebooks/`.
 
-To check the dataset, run notebook 02: it rebuilds every file, validates it and stops if anything differs from the
-freeze manifest (a few minutes). The project owner also has a local pytest suite, which is not part of this repository.
+For Google Colab, use the setup cell at the beginning of `06_xlmr.ipynb`.
 
-Notebook 02 can also be run without the Jupyter interface. It rewrites the generated files:
+**Dataset validation:** Notebook 02 rebuilds the generated dataset files, validates them, and checks them against the freeze manifest. The project owner also maintains a local pytest suite that is not included in this repository.
+
+To execute notebook 02 without manually opening Jupyter:
 
 ```bash
 jupyter nbconvert --to notebook --execute --inplace notebooks/02_prepare_clean.ipynb
 ```
 
+This command rewrites the generated dataset files.
+
 ## Reproducibility
 
-- **Fixed snapshot:** `data/ir_snapshot/` is never modified. Its source commit and SHA-256 checksums are
-  recorded in `MANIFEST.json` and verified by notebook 02.
-- **Frozen dataset:** `data/freeze_manifest.json` holds the SHA-256 checksums of the dataset, splits and review
-  files, so every model trains and evaluates on the same articles. Section 11 of notebook 02 checks them.
-- **Fixed seed:** a single random seed (`42`) is set in `config.json`.
-- **Pinned dependencies:** exact package versions are listed in `requirements.txt`.
-- **Shared preprocessing:** text cleaning is defined once in `notebooks/utils.py` and used by every
-  model and by the demo.
-- **Test-set discipline:** the final evaluation on the test split belongs in `07_final_evaluation.ipynb`
-  (notebook 02 reads it only to check IDs and labels, notebook 03 only to describe the dataset, never for
-  vocabulary). Exception: `06_xlmr.ipynb` evaluated the random test split once by mistake during tuning, so
-  that split is no longer an untouched holdout.
-- **Experiment log:** every validation run is appended to `results/validation_log.csv`.
+The project follows several practices to make experiments reproducible:
 
-## Results
+- **Frozen source snapshot:** `data/ir_snapshot/` is never modified. Its source commit and SHA-256 checksums are recorded in `MANIFEST.json`.
+- **Frozen dataset:** `data/freeze_manifest.json` stores checksums, counts, and settings for the approved dataset.
+- **Fixed random seed:** All experiments use seed `42`, defined in `config.json`.
+- **Pinned dependencies:** Exact package versions are recorded in `requirements.txt`.
+- **Shared preprocessing:** Text cleaning and segmentation are implemented in `notebooks/utils.py` and reused across models and the demo.
+- **Experiment logging:** Validation experiments are recorded in `results/validation_log.csv`.
 
-*In progress.* Validation results (clean text, dataset version 1.1, 329 validation articles; details in
-`results/validation_log.csv`):
+**Test-set discipline:** Final random-split evaluation is documented in `07_final_evaluation.ipynb`. However, the random test split was evaluated once during XLM-RoBERTa tuning, so it should not be considered an untouched holdout. The DAP News source-holdout experiment remains unaffected.
 
-| Model | Selected setting | CV macro-F1 | Val. accuracy | Val. macro-F1 |
+## Results and Discussion
+
+### Validation Results
+
+The following results were obtained using the cleaned dataset (version 1.1) and 329 validation articles.
+
+| Model | Selected Setting | CV Macro-F1 | Validation Accuracy | Validation Macro-F1 |
 |---|---|---:|---:|---:|
-| Majority-class baseline | – | – | 0.1884 | 0.0529 |
-| TF-IDF + Logistic Regression | words, unigram, `min_df=1`, `C=10` | 0.9028 | 0.9271 | 0.9249 |
-| TF-IDF + Linear SVM | words, unigram/bigram, `min_df=1`, `C=10` | 0.9078 | 0.9362 | 0.9340 |
-| XLM-RoBERTa | lr 2e-5, batch 8, max length 256 | – | 0.9331 | 0.9318 |
+| Majority baseline | Most frequent training label | — | 0.1884 | 0.0529 |
+| TF-IDF + Logistic Regression | Words, unigram, `min_df=1`, `C=10` | 0.9028 | 0.9271 | 0.9249 |
+| TF-IDF + Linear SVM | Words, unigram/bigram, `min_df=1`, `C=10` | 0.9078 | 0.9362 | 0.9340 |
+| XLM-RoBERTa | LR 2e-5, batch 8, max length 256 | — | 0.9331 | 0.9318 |
 
-Final test-set results will be reported here after the evaluation phase.
+### Final Random-Split Test Results
 
-| Model | Accuracy | Macro-F1 | Training time | Inference time | Model size |
+The following results were obtained using 663 test articles. Remember that this split was previously evaluated once during XLM-RoBERTa tuning.
+
+| Model | Accuracy | Macro-F1 | Training Time (s) | Inference (ms/article) | Model Size (MB) |
 |---|---:|---:|---:|---:|---:|
-| Majority-class baseline | – | – | – | – | – |
-| TF-IDF + Logistic Regression | – | – | – | – | – |
-| TF-IDF + SVM | – | – | – | – | – |
-| XLM-RoBERTa | – | – | – | – | – |
+| Majority baseline | 0.1885 | 0.0529 | 0.00 | 0.000 | 0.00 |
+| TF-IDF + Logistic Regression (clean words) | 0.9035 | 0.9007 | 0.69 | 0.091 | 2.19 |
+| TF-IDF + Linear SVM (clean words) | 0.9140 | 0.9115 | 13.70 | 0.205 | 29.08 |
+| **TF-IDF + Linear SVM (raw characters)** | **0.9186** | **0.9159** | 85.53 | 2.318 | 35.57 |
+| XLM-RoBERTa | 0.8778 | 0.8721 | 948.30 | 43.284 | 1,077.01 |
+
+The raw-character TF-IDF + Linear SVM achieved the highest random-split test accuracy and macro-F1 among the evaluated models.
+
+Per-class metrics and additional measurements are available in [`results/test_results.csv`](results/test_results.csv). Confusion matrices are available in `results/confusion_*.png`.
+
+### Key Findings
+
+**1. Classical ML outperformed the transformer model in this experiment.**
+
+Raw character TF-IDF + Linear SVM achieved 91.86% accuracy and 91.59% macro-F1, outperforming fine-tuned XLM-RoBERTa on the random test split.
+
+**2. Character-based features were effective for Khmer text.**
+
+Character n-grams can capture useful subword patterns without relying entirely on accurate word segmentation. The raw-character SVM achieved the best overall random-split test performance.
+
+**3. Text cleaning did not show a consistent improvement.**
+
+In the matched character-SVM comparison:
+
+| Text Representation | CV Macro-F1 | Validation Macro-F1 |
+|---|---:|---:|
+| Raw text | 0.9158 | 0.9277 |
+| Cleaned text | 0.9075 | 0.9341 |
+
+Raw text performed better in cross-validation, while cleaned text performed better on validation. Therefore, these results do not establish a consistent benefit from cleaning.
+
+The final comparison between raw-character SVM and clean-word SVM also changes the feature representation, so it cannot isolate the effect of cleaning.
+
+**4. Classical models had substantially lower computational costs.**
+
+Compared with XLM-RoBERTa, the classical models required much less training time, inference time, and storage.
+
+**5. Cross-source generalization remains challenging.**
+
+Performance dropped when evaluating on unseen DAP News articles, indicating that high random-split performance does not necessarily translate to strong generalization across different publishers.
+
+### DAP News Source-Holdout Evaluation
+
+The raw-character TF-IDF + Linear SVM was evaluated on 897 held-out DAP News articles, with training and validation data from the other three sources.
+
+| Evaluation | Accuracy | Macro-F1 |
+|---|---:|---:|
+| Random test split | 0.9186 | 0.9159 |
+| DAP News source holdout | 0.8105 | 0.7975 |
+
+Economy and technology experienced the largest class-F1 drops.
+
+This suggests weaker cross-source generalization, although the experiment does not establish a single cause for the performance difference.
+
+### Dataset and Experimental Limitations
+
+Several factors should be considered when interpreting the results:
+
+- Only 115 articles were reviewed by three human reviewers, and 18 were identified as incorrectly labeled.
+- Some labels that were not manually reviewed may also be incorrect.
+- Near-duplicate detection uses heuristic similarity thresholds and may miss rewritten articles or pairs just below the thresholds.
+- Sixteen pairs judged as non-duplicates still have high text overlap across training and test or validation sets.
+- Classes are unevenly distributed across news sources. For example, CEN contains only 24 sport and 34 technology articles.
+- Website-specific writing styles and publication periods may act as shortcuts for classification.
+- A simple model identified the source of politics articles with 78.6% accuracy, compared with 25% chance.
+- The validation set is relatively small (329 articles).
+- Exploratory analysis occurred before final test assignment.
+- The random test split was accidentally evaluated once during XLM-RoBERTa tuning.
+
+The source-holdout experiment provides an additional evaluation perspective, but further testing across more publishers and time periods is needed.
 
 ## Demo
 
-An interactive web application where a user pastes a Khmer news article and receives the predicted
-category.
+An interactive Streamlit application allows users to paste a Khmer news article and receive a predicted category.
+
+### Run Locally
 
 ```bash
 streamlit run demo/app.py
 ```
 
-The demo requires a trained model in `models/`. Run the model notebooks first.
+### Demo Features
 
-## Data availability
+- Input Khmer news article text.
+- Predict one of six news categories.
+- Display the predicted category.
+- Run classification using the trained model.
 
-The repository contains full article text in `data/`. The articles remain the publishers' property, and
-CEN's notice forbids republishing without permission. The data is for non-commercial coursework only: do
-not redistribute it, and do not treat this repository as granting a license to the text.
+## Known Limitations
 
-## Known limitations
+- The dataset contains only 3,311 articles from four Cambodian news publishers.
+- Label quality is imperfect, and only a sample of articles received independent human review.
+- Near-duplicate detection cannot identify every rewritten or highly similar article.
+- Website-specific language patterns and publication periods may influence classification.
+- Cross-source performance is lower than random-split performance.
+- XLM-RoBERTa uses a maximum sequence length of 256 tokens, meaning longer articles are truncated.
+- The study does not establish whether more extensive cleaning, larger datasets, or alternative Khmer-specific language models would improve performance.
 
-- Only a sample of 115 labels was read by three reviewers, and 18 of those labels were wrong. Some of the unread site
-  labels are therefore probably wrong too.
-- Rewrites, paraphrases and pairs just under the duplicate thresholds are not detected.
-- 16 pairs judged not duplicates still have high text overlap across test and train or validation.
-- Classes are unevenly spread over sources (CEN has only 24 sport and 34 technology articles).
-- Site style and publication period can act as shortcuts, so random splits may overstate performance. After
-  cleaning, a simple model still guesses the website of a politics article 79% of the time (chance: 25%).
+Further work could include expanding the dataset, improving label quality, investigating longer-document handling, and evaluating additional Khmer language models and feature representations.
 
-Details are in [docs/dataset.md](docs/dataset.md#limitations-and-pending-reviews).
+## Data Availability and Ethics
+
+The repository contains full article text under `data/`. However, the articles remain the property of their respective publishers.
+
+CEN's notice prohibits republishing its content without permission. Therefore:
+
+- The dataset is intended for non-commercial academic coursework only.
+- Do not redistribute the collected article text.
+- This repository does not grant a license to the original news content.
+- The Streamlit demo uses trained model artifacts and does not redistribute article content.
+
+For additional information about data provenance, label mapping, collection methods, ethics, and potential biases, see [`docs/dataset.md`](docs/dataset.md).
 
 ## Team
 
@@ -324,26 +530,16 @@ Details are in [docs/dataset.md](docs/dataset.md#limitations-and-pending-reviews
 | Veysean KEM | TF-IDF + SVM, raw vs. cleaned text comparison |
 | Gechty OENG | XLM-RoBERTa fine-tuning |
 
-All members share data preparation, exploratory analysis, error analysis and documentation.
+All members contributed to data preparation, exploratory analysis, error analysis, and project documentation.
 
 ## Acknowledgements
 
-- The dataset was collected in the Information Web Retrieval & Analytics project
-  ([khmer-news-search-engine](https://github.com/veysean/khmer-news-search-engine)). Crawling was
-  carried out by Sonika, Veysean, Gechty and Sivmey.
-- Article content belongs to [Kampuchea Thmey](https://www.kampucheathmey.com),
-  [DAP News](https://dap-news.com), [CEN](https://cen.com.kh) and
-  [Koh Santepheap](https://kohsantepheapdaily.com.kh). It is used here for non-commercial academic
-  research only and is not redistributed in the demo.
+- The dataset was collected as part of the [Khmer News Search Engine](https://github.com/veysean/khmer-news-search-engine) project for Information Web Retrieval & Analytics. Crawling was carried out by Sonika, Veysean, Gechty, and Sivmey.
+- Article content belongs to [Kampuchea Thmey](https://www.kampucheathmey.com), [DAP News](https://dap-news.com), [CEN](https://cen.com.kh), and [Koh Santepheap](https://kohsantepheapdaily.com.kh). The content is used for non-commercial academic research only.
 - Khmer word segmentation uses [khmer-nltk](https://github.com/VietHoang1512/khmer-nltk).
 
 ## References
 
-1. N. Korat, S. Heang, and V. Lay, "Khmer news classification in low-resource settings: A comparative
-   analysis of embedding method," *Các công trình nghiên cứu, phát triển và ứng dụng CNTT và Truyền
-   thông*, 2025.
-2. R. Buoy, N. Taing, and S. Chenda, "Khmer text classification using word embedding and neural
-   networks," arXiv:2112.06748, 2021.
-3. R. Phann, C. Soomlek, and P. Seresangtakul, "Multi-class text classification on Khmer news using
-   ensemble method in machine learning algorithms," *Acta Informatica Pragensia*, vol. 12, no. 2,
-   pp. 243–259, 2023. doi:10.18267/j.aip.210
+1. N. Korat, S. Heang, and V. Lay, "Khmer news classification in low-resource settings: A comparative analysis of embedding method," *Các công trình nghiên cứu, phát triển và ứng dụng CNTT và Truyền thông*, 2025.
+2. R. Buoy, N. Taing, and S. Chenda, "Khmer text classification using word embedding and neural networks," arXiv:2112.06748, 2021.
+3. R. Phann, C. Soomlek, and P. Seresangtakul, "Multi-class text classification on Khmer news using ensemble method in machine learning algorithms," *Acta Informatica Pragensia*, vol. 12, no. 2, pp. 243–259, 2023. https://doi.org/10.18267/j.aip.210
