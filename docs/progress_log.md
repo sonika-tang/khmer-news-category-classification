@@ -276,3 +276,19 @@ Rebuilt the winning raw character TF-IDF + Linear SVM with exactly the selected 
   (-0.1911), entertainment **0.8586 → 0.7489** (-0.1097).
 - Sport remained strong at **0.9490** F1, compared with **0.9921** in the random split.
 - The confusion matrix is `results/confusion_heldout.png`.
+
+## 2026-12-25: error analysis
+Added section 5 to `07_final_evaluation.ipynb`.
+- **Confused pairs:** all four models share the same top three (economy ↔ technology, politics ↔ economy,
+  economy ↔ entertainment). All three are among the top five in EDA C3.
+- **Manual review:** 15 errors from the raw character SVM: 9 wrong label, 6 ambiguous.
+- **Label effect:** in 7 cases the prediction matches the corrected label. Fixing them would raise accuracy
+  from **0.9186** to about **0.9291**. The 15 articles were not randomly sampled, so this share should not be
+  applied to all 54 errors.
+- **By website:** CEN was hardest for three of the four models (0.8626 for the best model); DAP News was
+  hardest for XLM-R. EDA found recognizable site writing/formatting and different date/event distributions,
+  which could contribute to the site-level differences, along with label quality and class difficulty. The
+  random-split per-site table cannot isolate these causes; this interpretation is a hypothesis, not a causal result.
+- **Error overlap:** raw character SVM and XLM-R were both wrong on **38** articles, only the SVM on 16 and only
+  XLM-R on 43. Most SVM errors were shared.
+- Label quality and overlapping categories, especially economy, explain part of the errors.
