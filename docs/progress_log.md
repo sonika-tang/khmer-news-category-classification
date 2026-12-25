@@ -245,10 +245,13 @@ with matching IDs, labels, groups and split assignments. The test set was not us
   5 epochs (epoch 4 kept). Validation macro-F1 0.9318.
 - Peak GPU memory 4.5 GB, about 0.8 min per epoch, 15.8 min for the whole run.
 - The test split was evaluated once by mistake in the tuning notebook. It was not used to
-  choose settings. The cell was removed.
+  choose settings, and the accidental test-split cell was removed. The settings were chosen
+  from validation results. The later final evaluation in issue #6 is the report's test-set score.
 
 ## 2026-12-24: test-set final evaluation (#6)
-Evaluated the majority baseline and all four final models once on the 663-article test split.
+Evaluated the majority baseline and all four final models once on the 663-article test split after model selection
+was complete. A test-split evaluation had occurred once earlier by accident in the XLM-R tuning notebook; it did
+not influence settings and the accidental cell was removed. The results below are the final test-set evaluation.
 The main test result is from `results/test_results.csv`; confusion matrices are in `results/confusion_*.png`.
 - **Best:** raw-text character TF-IDF + Linear SVM: accuracy **0.9186**, macro-F1 **0.9159**.
 - The clean-word TF-IDF + Linear SVM: accuracy **0.9140**, macro-F1 **0.9115**.
@@ -257,5 +260,7 @@ The main test result is from `results/test_results.csv`; confusion matrices are 
 - XLM-R: accuracy **0.8778**, macro-F1 **0.8721**.
 - Majority baseline: accuracy **0.1885**, macro-F1 **0.0529**.
 - Winning-model cost: 85.53 s training, 1.5367 s whole-test inference (0.002318 s/article), 35.57 MB.
+- XLM-R used the selected 256-token setting; articles longer than 256 tokens are truncated. This limitation was
+  not changed or retrained during the final test evaluation.
 - Lowest winning-model class F1: entertainment **0.8586**, economy **0.8707**, technology **0.9032**;
   sport is strongest at **0.9921**.
