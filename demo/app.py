@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import joblib
+import pandas as pd
 import streamlit as st
 
 
@@ -39,7 +40,7 @@ MAX_LEN = 512
 
 MODEL_FILES = {
     "TF-IDF + SVM Raw": {
-        "type": "svm",
+        "type": "svm_raw",
         "file": MODELS_DIR / "tfidf_svm_raw.joblib",
     },
     "TF-IDF + SVM Clean": {
@@ -83,20 +84,38 @@ def load_model(model_type, model_file):
 # ============================================================
 
 def predict_category(model, text, model_type):
-    """Preprocess text and predict its category."""
-
-    cleaned = clean_text(text)
+    """Return the predicted category, per-class scores, and score description."""
 
     if model_type == "xlmr":
         # XLM-R uses cleaned text without Khmer segmentation.
-        result = model(cleaned)[0]
-        return result["label"]
+        cleaned = clean_text(text)
+        results = model(cleaned, top_k=None)
+        scores = {result["label"]: float(result["score"]) for result in results}
+        prediction = max(scores, key=scores.get)
+        return prediction, scores, "Softmax score (uncalibrated)"
 
-    # Classical ML models use Khmer segmentation.
-    processed = segment(cleaned)
+    if model_type == "svm_raw":
+        processed = text
+    elif model_type in {"svm", "logreg"}:
+        # Clean-text classical models use Khmer segmentation.
+        processed = segment(clean_text(text))
+    else:
+        raise ValueError(f"Unknown model type: {model_type}")
+
     prediction = model.predict([processed])[0]
 
-    return prediction
+    if model_type == "logreg":
+        values = model.predict_proba([processed])[0]
+        score_description = "Probability (uncalibrated)"
+    else:
+        values = model.decision_function([processed])[0]
+        score_description = "Decision margin"
+
+    scores = {
+        label: float(value)
+        for label, value in zip(model.classes_, values, strict=True)
+    }
+    return prediction, scores, score_description
 
 
 # ============================================================
@@ -153,7 +172,7 @@ if st.button("Predict Category", type="primary", use_container_width=True):
                     str(model_file),
                 )
 
-                prediction = predict_category(
+                prediction, class_scores, score_description = predict_category(
                     model,
                     article,
                     model_type,
@@ -161,6 +180,32 @@ if st.button("Predict Category", type="primary", use_container_width=True):
 
             st.success("Prediction completed!")
             st.markdown(f"### Predicted Category: {prediction}")
+            if model_type in {"svm", "svm_raw"}:
+                ordered_scores = sorted(class_scores.values(), reverse=True)
+                score_display = f"{ordered_scores[0] - ordered_scores[1]:.3f}"
+                metric_label = "Lead over runner-up (SVM score gap)"
+            else:
+                score_display = f"{class_scores[prediction]:.1%}"
+                metric_label = f"{score_description} for predicted class"
+            st.metric(metric_label, score_display)
+
+            score_chart = (
+                pd.DataFrame(
+                    {"Class": list(class_scores), "Score": list(class_scores.values())}
+                )
+                .sort_values("Score", ascending=True)
+            )
+            st.markdown("#### Scores by class")
+            st.bar_chart(
+                score_chart,
+                x="Class",
+                y="Score",
+                horizontal=True,
+            )
+            st.caption(
+                "Scores are model-specific and not directly comparable between models. "
+                "Probability and softmax scores are uncalibrated; SVM margins are not probabilities."
+            )
 
         except Exception as error:
             st.error(f"Prediction failed: {error}")
