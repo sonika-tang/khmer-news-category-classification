@@ -39,9 +39,9 @@ effect of text cleaning and how well the models generalize to an unseen news sou
 | Cleaning, duplicate review, label review, splits | Done. **Dataset version 1.1 is frozen** (2026-12-22, by decision of the project owner; it replaced version 1.0 after the cleaning audit) |
 | Exploratory analysis (`01_eda_raw`, `03_eda_clean`) | Done |
 | Model training and validation (`04` to `06`) | Done: majority baseline and TF-IDF + Logistic Regression (`04`), TF-IDF + Linear SVM and raw vs. cleaned text (`05`), XLM-RoBERTa tuning (`06`). See [Results](#results) |
-| Final evaluation (`07`) | Pending. The random test split was evaluated once by mistake during XLM-RoBERTa tuning (see [Methodology](#methodology)) |
-| DAP News source-holdout evaluation (`split_heldout`) | Pending |
-| Demo | Uses the clean TF-IDF + SVM model (`models/tfidf_svm_clean.joblib`); the final model choice is pending |
+| Final evaluation (`07`) | Complete. Test results, confusion matrices and error analysis are documented; the random test split was seen once by mistake during XLM-R tuning |
+| DAP News source-holdout evaluation (`split_heldout`) | Complete. Raw character TF-IDF + Linear SVM scored 0.8105 accuracy and 0.7975 macro-F1 on held-out DAP News |
+| Demo | Defaults to the best test-set model, raw character TF-IDF + Linear SVM (`models/tfidf_svm_raw.joblib`) |
 
 ## Objectives
 
@@ -157,7 +157,7 @@ IR snapshot ─► label mapping ─► review decisions ─► cleaning & norma
 | `split` | 2,303 | 329 | 663 | 16 |
 | `split_heldout` | 2,091 | 302 | 897 | 21 |
 
-Modeling (validation experiments done; final evaluation pending):
+Modeling and evaluation:
 - **Features:** separate TF-IDF representations on segmented words and on character n-grams for the
   classical models, with no stopword removal. XLM-RoBERTa uses its own subword tokenizer.
 - **Model selection:** for the classical models, grid search with 5-fold grouped, stratified cross-validation
@@ -165,9 +165,9 @@ Modeling (validation experiments done; final evaluation pending):
   XLM-RoBERTa settings (learning rate, batch size, max length) were chosen by validation macro-F1, with
   class-balanced loss weights.
 - **Experiments:**
-  - Raw vs. cleaned text: done with the same character-level TF-IDF + SVM setup. The results do not show a
-    consistent improvement from cleaning (raw is higher in CV, clean is higher on validation).
-  - Cross-source generalization: train on three sources, test on the held-out DAP News (pending).
+  - Raw vs. cleaned text: the matched character-SVM experiment found no consistent improvement from cleaning
+    (raw has higher CV macro-F1; cleaned text has higher validation macro-F1).
+  - Cross-source generalization: train on three sources and test on held-out DAP News; results are reported below.
 - **Evaluation:** accuracy, macro precision/recall/F1, per-class F1 and confusion matrices, plus
   training time, inference time and model size.
 - **Test split caveat:** the random test split (`split == "test"`) was evaluated once by mistake in
@@ -197,9 +197,14 @@ Modeling (validation experiments done; final evaluation pending):
 │   └── utils.py                Text cleaning, data loading, metrics, experiment logging
 ├── docs/
 │   ├── dataset.md              Data card: sources, labels, counts, ethics, biases
+│   ├── cleaning_audit.md       Cleaning audit and remaining text findings
 │   └── progress_log.md         Dated record of work and decisions
 ├── results/
-│   └── validation_log.csv      Every validation run: model, settings, metrics, cost
+│   ├── validation_log.csv      Validation runs: settings, metrics and cost
+│   ├── test_results.csv        Final random-split test metrics and cost
+│   ├── confusion_*.png         Random-split confusion matrices
+│   ├── confusion_heldout.png   DAP News source-holdout confusion matrix
+│   └── error_review.csv        Reviewed sample of best-model test errors
 ├── models/                     Trained models (not tracked by git)
 └── demo/
     └── app.py                  Streamlit demo application
@@ -215,7 +220,7 @@ Modeling (validation experiments done; final evaluation pending):
 ### Installation
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/sonika-tang/khmer-news-category-classification.git
 cd khmer-news-category-classification
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -268,24 +273,47 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_prepare_clean.i
 
 ## Results
 
-*In progress.* Validation results (clean text, dataset version 1.1, 329 validation articles; details in
+Validation results (clean text, dataset version 1.1, 329 validation articles; details in
 `results/validation_log.csv`):
 
 | Model | Selected setting | CV macro-F1 | Val. accuracy | Val. macro-F1 |
 |---|---|---:|---:|---:|
-| Majority-class baseline | – | – | 0.1884 | 0.0529 |
+| Majority-class baseline | Most frequent training label | Not run | 0.1884 | 0.0529 |
 | TF-IDF + Logistic Regression | words, unigram, `min_df=1`, `C=10` | 0.9028 | 0.9271 | 0.9249 |
 | TF-IDF + Linear SVM | words, unigram/bigram, `min_df=1`, `C=10` | 0.9078 | 0.9362 | 0.9340 |
-| XLM-RoBERTa | lr 2e-5, batch 8, max length 256 | – | 0.9331 | 0.9318 |
+| XLM-RoBERTa | lr 2e-5, batch 8, max length 256 | Not run | 0.9331 | 0.9318 |
 
-Final test-set results will be reported here after the evaluation phase.
+Final random-split test results (663 articles; this split was previously seen once by mistake during XLM-R tuning):
 
-| Model | Accuracy | Macro-F1 | Training time | Inference time | Model size |
+| Model | Accuracy | Macro-F1 | Training time (s) | Inference (ms/article) | Model size (MB) |
 |---|---:|---:|---:|---:|---:|
-| Majority-class baseline | – | – | – | – | – |
-| TF-IDF + Logistic Regression | – | – | – | – | – |
-| TF-IDF + SVM | – | – | – | – | – |
-| XLM-RoBERTa | – | – | – | – | – |
+| Majority-class baseline | 0.1885 | 0.0529 | 0.00 | 0.000 | 0.00 |
+| TF-IDF + Logistic Regression (clean words) | 0.9035 | 0.9007 | 0.69 | 0.091 | 2.19 |
+| TF-IDF + Linear SVM (clean words) | 0.9140 | 0.9115 | 13.70 | 0.205 | 29.08 |
+| TF-IDF + Linear SVM (raw characters) | **0.9186** | **0.9159** | 85.53 | 2.318 | 35.57 |
+| XLM-RoBERTa | 0.8778 | 0.8721 | 948.30 | 43.284 | 1077.01 |
+
+Per-class test F1 and all measured fields are in [`results/test_results.csv`](results/test_results.csv);
+confusion matrices are in `results/confusion_*.png`. XLM-R uses a 256-token maximum, so longer articles
+are truncated.
+
+### Findings and limitations
+
+**Raw vs. clean (#8).** In the matched character-SVM comparison, raw text scored 0.9158 CV macro-F1 and
+0.9277 validation macro-F1; clean text scored 0.9075 CV and 0.9341 validation macro-F1. The direction differs
+between CV and validation, so cleaning did not show a consistent classification benefit. The final test comparison
+between the raw-character SVM and clean-word SVM also changes representation, so it does not isolate cleaning.
+
+**Held-out source (#9).** The raw-character SVM scored 0.8105 accuracy and 0.7975 macro-F1 on 897 DAP News
+articles, compared with 0.9186 accuracy and 0.9159 macro-F1 on the random test split. Economy and technology
+had the largest class-F1 drops; this is evidence of weaker cross-source generalization, not proof of a single cause.
+
+**Decision D12 risks.** Website and date/event shortcuts remain: even after cleaning, a simple model identified
+the source of politics articles 78.6% of the time (25% chance), and some sites cover different time periods and
+events. Label reading found 18 wrong labels, 4 ambiguous labels and 4 cases without reviewer majority among 115
+reviewed (15.7% wrong labels); this sample does not establish the error rate for all articles. Results also reflect
+a small validation split (329 articles), EDA exposure before test assignment, and one accidental test evaluation
+during XLM-R tuning (not used to select settings).
 
 ## Demo
 
@@ -296,7 +324,9 @@ category.
 streamlit run demo/app.py
 ```
 
-The demo requires a trained model in `models/`. Run the model notebooks first.
+The demo defaults to the best test-set model, raw character TF-IDF + Linear SVM
+(`models/tfidf_svm_raw.joblib`), and requires the trained models in `models/`. Run or obtain the model
+artifacts before starting it.
 
 ## Data availability
 
