@@ -264,3 +264,15 @@ The main test result is from `results/test_results.csv`; confusion matrices are 
   not changed or retrained during the final test evaluation.
 - Lowest winning-model class F1: entertainment **0.8586**, economy **0.8707**, technology **0.9032**;
   sport is strongest at **0.9921**.
+
+## 2026-12-25: DAP News held-out source experiment (#9)
+Rebuilt the winning raw character TF-IDF + Linear SVM with exactly the selected settings
+(`char`, `(2, 5)`, `min_df=2`, `C=10`, balanced classes) and trained only on the 2,091 articles in
+`split_heldout=train`. Evaluated on all 897 reliable DAP News articles in `split_heldout=test`.
+- Held-out accuracy: **0.8105**; macro-F1: **0.7975**.
+- Random-split accuracy and macro-F1 were **0.9186** and **0.9159**, so held-out performance dropped
+  **0.1081** accuracy and **0.1184** macro-F1.
+- Largest class-F1 drops: economy **0.8707 → 0.5827** (-0.2880), technology **0.9032 → 0.7121**
+  (-0.1911), entertainment **0.8586 → 0.7489** (-0.1097).
+- Sport remained strong at **0.9490** F1, compared with **0.9921** in the random split.
+- The confusion matrix is `results/confusion_heldout.png`.
