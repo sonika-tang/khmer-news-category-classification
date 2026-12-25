@@ -286,7 +286,9 @@ Added section 5 to `07_final_evaluation.ipynb`.
   from **0.9186** to about **0.9291**. The 15 articles were not randomly sampled, so this share should not be
   applied to all 54 errors.
 - **By website:** CEN was hardest for three of the four models (0.8626 for the best model); DAP News was
-  hardest for XLM-R.
+  hardest for XLM-R. EDA found recognizable site writing/formatting and different date/event distributions,
+  which could contribute to the site-level differences, along with label quality and class difficulty. The
+  random-split per-site table cannot isolate these causes; this interpretation is a hypothesis, not a causal result.
 - **Error overlap:** raw character SVM and XLM-R were both wrong on **38** articles, only the SVM on 16 and only
   XLM-R on 43. Most SVM errors were shared.
 - Label quality and overlapping categories, especially economy, explain part of the errors.
